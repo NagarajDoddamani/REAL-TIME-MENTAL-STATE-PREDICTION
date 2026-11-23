@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -41,7 +42,17 @@ class LocalRecording:
 
     def write_prediction(self, result: dict[str, Any]) -> None:
         row = {key: result.get(key) for key in self.pred_writer.fieldnames}
-        row["relative_band_power_json"] = json.dumps(result.get("relative_band_power", {}), allow_nan=False)
+        band_power = result.get("relative_band_power", {})
+        safe_band_power = {}
+        if isinstance(band_power, dict):
+            for band, value in band_power.items():
+                try:
+                    number = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(number):
+                    safe_band_power[str(band)] = number
+        row["relative_band_power_json"] = json.dumps(safe_band_power, allow_nan=False)
         self.pred_writer.writerow(row)
         self.pred_file.flush()
 

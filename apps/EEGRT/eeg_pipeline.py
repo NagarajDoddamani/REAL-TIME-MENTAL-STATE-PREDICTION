@@ -54,10 +54,14 @@ def extract_stream_metadata(info: Any) -> StreamMetadata:
 
 def map_eeg_channels(labels: list[str], expected: list[str]) -> dict[str, int]:
     """Map exact channel labels to stream indices; reject missing/duplicate labels."""
-    if not labels:
-        raise ValueError("LSL stream has no channel labels; cannot safely map EEG channels")
+    if not labels or not any(str(label).strip() for label in labels):
+        raise ValueError(
+            "LSL stream channel labels are blank or unavailable; cannot safely map the 19 EEG electrodes. "
+            "Expose the EEG channel labels in EEGStudio before starting model inference."
+        )
     normalized = [label.strip().casefold() for label in labels]
-    duplicates = sorted({v for v in normalized if normalized.count(v) > 1})
+    named_labels = [value for value in normalized if value]
+    duplicates = sorted({value for value in named_labels if named_labels.count(value) > 1})
     if duplicates:
         raise ValueError(f"duplicate LSL channel labels: {duplicates}")
     lookup = {label: index for index, label in enumerate(normalized) if label}
@@ -190,13 +194,8 @@ class TrainedModel:
         if list(features) != self.feature_names:
             raise ValueError("live feature names/order do not match saved model metadata")
         x = np.asarray([[features[key] for key in self.feature_names]], dtype=float)
-        # Dashboard summary only: reuse the exact relative-power features sent
-        # to the fitted model. This does not alter the model input vector.
-        bands = self.config.get("frequency_bands_hz", {})
-        relative_band_power = {
-            band: float(np.mean([features[f"{channel}_{band}_relative_power"] for channel in self.channels]))
-            for band in bands
-        }
+        # Run the classifier before optional dashboard summaries. A problem
+        # with the graph payload must never prevent a valid model prediction.
         label = int(self.model.predict(x)[0])
         classes = [int(value) for value in getattr(self.model, "classes_", [])]
         result: dict[str, Any] = {"window_index": window_index, "window_start_timestamp": start_timestamp,
@@ -205,12 +204,28 @@ class TrainedModel:
             "prediction_text": {0: "Predicted baseline condition", 1: "Predicted stress condition"}.get(label, "Unknown class"),
             "model_algorithm": self.metadata.get("model_algorithm"),
             "model_version": self.metadata.get("model_created_utc"),
-            "relative_band_power": relative_band_power,
+            "relative_band_power": {},
             "units_status": self.metadata.get("signal_units_status", "unverified")}
         if hasattr(self.model, "predict_proba"):
             probabilities = self.model.predict_proba(x)[0]
             result["baseline_probability"] = float(probabilities[classes.index(0)]) if 0 in classes else None
             result["stress_probability"] = float(probabilities[classes.index(1)]) if 1 in classes else None
+        # Dashboard-only mean relative power across the model's channels. Keep
+        # this isolated from inference and omit invalid values instead of
+        # allowing JSON serialization to abort the prediction event.
+        bands = self.config.get("frequency_bands_hz", {})
+        for band in bands:
+            values = [features.get(f"{channel}_{band}_relative_power") for channel in self.channels]
+            finite = []
+            for value in values:
+                try:
+                    number = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(number):
+                    finite.append(number)
+            if finite:
+                result["relative_band_power"][band] = float(np.mean(finite))
         return result
 
     def extract_features(self, window: np.ndarray) -> dict[str, float]:
