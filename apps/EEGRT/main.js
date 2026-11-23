@@ -80,19 +80,25 @@ ipcMain.handle('live:start', async (event, details) => {
   if (!participantId || participantId.length > 100) throw new Error('Enter a participant ID (up to 100 characters).');
   if (!participantName || participantName.length > 160) throw new Error('Enter the participant full name (up to 160 characters).');
   if (!streamUid || streamUid.length > 512) throw new Error('Select an available EEGStudio LSL stream.');
+  const channelMap = details?.channelMap;
+  if (channelMap != null && (typeof channelMap !== 'object' || Array.isArray(channelMap))) {
+    throw new Error('Channel mapping must be an EEG label to stream-index object.');
+  }
   const owner = event.sender.id;
   if (activeLiveSessions.has(owner)) throw new Error('A live EEG session is already active.');
   const controlDir = path.join(appRoot, 'data', 'live', 'control');
   await fs.mkdir(controlDir, { recursive: true });
   const stopFile = path.join(controlDir, `stop_${Date.now()}_${Math.random().toString(16).slice(2)}.flag`);
   try { await fs.unlink(stopFile); } catch { /* unique filename */ }
-  const child = spawn(pythonExecutable(), [path.join(appRoot, 'eeg_cli.py'), 'live',
+  const pythonArgs = [path.join(appRoot, 'eeg_cli.py'), 'live',
     '--stream-uid', streamUid,
     '--participant-id', participantId,
     '--participant-name', participantName,
     '--output', path.join(appRoot, 'data', 'live', 'combined-app'),
     '--stop-file', stopFile,
-    '--json-events', '--allow-unmapped'], {
+    '--json-events', '--allow-unmapped'];
+  if (channelMap) pythonArgs.push('--channel-map-json', JSON.stringify(channelMap));
+  const child = spawn(pythonExecutable(), pythonArgs, {
     cwd: appRoot,
     windowsHide: true,
     env: process.env,

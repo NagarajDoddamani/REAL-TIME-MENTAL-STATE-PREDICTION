@@ -87,11 +87,19 @@ python .\eeg_cli.py discover
 ## Signal and model safeguards
 
 The application preserves incoming samples and timestamps without filtering,
-normalization, or resampling. It requires stream channel labels and a compatible
-observed rate before model inference. If labels are absent, generic `Ch 01`-style
-columns are used only to preserve and display the recording; inference remains
-blocked because the model channel mapping cannot be verified. Signal units and
-whether EEGStudio's configured filters affect the LSL signal remain unverified.
+normalization, or resampling. It requires a compatible observed rate and a
+verified mapping for model inference. If labels are absent, generic `Ch 01`-style
+columns are used only to preserve and display the recording. The setup panel
+then provides a manual channel mapper: assign each of the 19 electrodes to a
+distinct `Ch NN` only after checking the actual EEGStudio/device channel order.
+The map is saved locally by stream source and channel count, checked against
+any labels that are present, and included in session metadata. Do not guess the
+first 19 channels; leave inference blocked until the map is verified. Rate
+estimation uses total received samples divided by their timestamp span, while
+each model window is still formed from exactly 2,000 ordered samples and its
+timestamp span is validated. Original timestamps are never changed. Signal
+units and whether EEGStudio's configured filters affect the LSL signal remain
+unverified.
 Predictions estimate experimental conditions and are not clinical diagnoses.
 
 The live trend redraws whenever the model emits a completed-window prediction:

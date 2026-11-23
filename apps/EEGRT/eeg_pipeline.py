@@ -52,12 +52,34 @@ def extract_stream_metadata(info: Any) -> StreamMetadata:
                           str(fmt_name), labels, str(info.uid()))
 
 
-def map_eeg_channels(labels: list[str], expected: list[str]) -> dict[str, int]:
-    """Map exact channel labels to stream indices; reject missing/duplicate labels."""
+def map_eeg_channels(labels: list[str], expected: list[str],
+                     explicit_indices: dict[str, int] | None = None,
+                     channel_count: int | None = None) -> dict[str, int]:
+    """Map EEG channels by exact labels or a validated, operator-supplied index map."""
+    count = int(channel_count if channel_count is not None else len(labels))
+    normalized_expected = {name.casefold(): name for name in expected}
+    if explicit_indices is not None:
+        supplied = {str(name).strip().casefold(): index for name, index in explicit_indices.items()}
+        if set(supplied) != set(normalized_expected):
+            missing = [name for key, name in normalized_expected.items() if key not in supplied]
+            extra = [name for name in supplied if name not in normalized_expected]
+            raise ValueError(f"explicit channel map must contain exactly the 19 model channels; missing={missing}, extra={extra}")
+        result: dict[str, int] = {}
+        for key, name in normalized_expected.items():
+            index = supplied[key]
+            if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < count:
+                raise ValueError(f"explicit channel index for {name} must be an integer from 0 to {count - 1}")
+            label = str(labels[index]).strip() if index < len(labels) else ""
+            if label and label.casefold() != key:
+                raise ValueError(f"explicit map assigns {name} to stream channel {index + 1}, labelled {label!r}")
+            result[name] = index
+        if len(set(result.values())) != len(expected):
+            raise ValueError("explicit channel map assigns more than one EEG electrode to the same stream channel")
+        return result
     if not labels or not any(str(label).strip() for label in labels):
         raise ValueError(
             "LSL stream channel labels are blank or unavailable; cannot safely map the 19 EEG electrodes. "
-            "Expose the EEG channel labels in EEGStudio before starting model inference."
+            "Expose the EEG channel labels in EEGStudio or supply an operator-verified channel-index map."
         )
     normalized = [label.strip().casefold() for label in labels]
     named_labels = [value for value in normalized if value]
@@ -77,15 +99,21 @@ def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
     finite = ts[np.isfinite(ts)]
     intervals = np.diff(finite)
     positive = intervals[intervals > 0]
-    observed = float(1.0 / np.median(positive)) if len(positive) else None
+    duration = float(finite[-1] - finite[0]) if len(finite) > 1 else 0.0
+    # LSL sources may deliver samples in bursts. Intra-chunk deltas can then
+    # describe delivery timing rather than the effective rate of the samples.
+    observed = float((len(finite) - 1) / duration) if duration > 0 else None
     median_interval = float(np.median(positive)) if len(positive) else None
     irregular = int(np.count_nonzero((intervals <= 0) | (intervals > 1.5 * median_interval))) if median_interval else 0
-    compatible = (observed is not None and math.isclose(observed, expected_rate, rel_tol=relative_tolerance)
+    time_reversed = bool(np.any(intervals < 0))
+    compatible = (observed is not None and not time_reversed
+                 and math.isclose(observed, expected_rate, rel_tol=relative_tolerance)
                  and (nominal_rate <= 0 or math.isclose(nominal_rate, expected_rate, rel_tol=relative_tolerance)))
     return {"nominal_rate_hz": float(nominal_rate), "observed_rate_hz": observed,
             "expected_rate_hz": float(expected_rate), "timestamp_count": int(len(ts)),
             "nonfinite_timestamp_count": int(np.count_nonzero(~np.isfinite(ts))),
             "nonpositive_interval_count": int(np.count_nonzero(intervals <= 0)),
+            "time_reversed": time_reversed,
             "irregular_or_gap_interval_count": irregular,
             "median_interval_seconds": median_interval, "compatible": bool(compatible)}
 
@@ -123,14 +151,17 @@ class RollingWindowBuffer:
                 end = start_in_buffer + self.window_samples
                 window_times = np.asarray(stamps[start_in_buffer:end], dtype=float)
                 intervals = np.diff(window_times)
-                if np.any(intervals <= 0):
-                    raise ValueError("non-increasing LSL timestamps inside EEG window")
-                median_interval = float(np.median(intervals))
-                if np.any(intervals > 1.5 * median_interval):
-                    raise ValueError("timestamp gap detected inside EEG window; inference stopped")
-                if self.expected_rate_hz and not math.isclose(1.0 / median_interval,
+                if np.any(intervals < 0):
+                    raise ValueError("LSL timestamps move backwards inside EEG window")
+                if np.any(intervals > 1.0):
+                    raise ValueError("LSL timestamp interruption over 1 second inside EEG window")
+                elapsed = float(window_times[-1] - window_times[0])
+                if elapsed <= 0:
+                    raise ValueError("EEG window timestamps do not span a measurable duration")
+                observed_rate = (len(window_times) - 1) / elapsed
+                if self.expected_rate_hz and not math.isclose(observed_rate,
                         self.expected_rate_hz, rel_tol=self.rate_tolerance):
-                    raise ValueError("observed window rate is incompatible with trained-model rate")
+                    raise ValueError(f"timestamp-span rate {observed_rate:.3f} Hz is incompatible with trained-model rate")
                 out.append((np.asarray(rows[start_in_buffer:end]), stamps[start_in_buffer], stamps[end - 1], self.next_window_start))
                 self.next_window_start += self.step_samples
             # Drop only samples that cannot belong to the next window.
