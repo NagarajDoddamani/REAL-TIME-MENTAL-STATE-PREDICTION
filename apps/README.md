@@ -23,3 +23,6 @@ from `apps/EEGRT/`. The earlier `device2-dashboard/` copy is retained for
 continuity; make future UI changes in `EEGRT/`.
 
 Music playback and music-impact analysis remain a later development phase.
+
+
+python .\apps\EEGRT\eeg_csv_lsl_publisher.py --max-samples 5000
