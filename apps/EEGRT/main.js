@@ -1,5 +1,5 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -7,9 +7,25 @@ const appRoot = __dirname;
 const activeLiveSessions = new Map();
 
 function pythonExecutable() {
-  const bundledVenv = path.join(appRoot, '.venv', 'Scripts', 'python.exe');
-  return process.env.EEG_PYTHON || (require('node:fs').existsSync(bundledVenv)
-    ? bundledVenv : (process.platform === 'win32' ? 'python' : 'python3'));
+  if (process.env.EEG_PYTHON) return process.env.EEG_PYTHON;
+  const venvCandidates = [
+    path.join(appRoot, '.venv', 'Scripts', 'python.exe'),
+    path.resolve(appRoot, '..', '..', '.venv', 'Scripts', 'python.exe')
+  ];
+  const bundledVenv = venvCandidates.find(candidate => require('node:fs').existsSync(candidate));
+  if (bundledVenv) return bundledVenv;
+
+  // The saved sklearn artifact was created with Python 3.10. Do not let the
+  // Windows `python` alias silently select a newer incompatible installation.
+  if (process.platform === 'win32') {
+    const probe = spawnSync('py', ['-3.10', '-c', 'import sys; print(sys.executable)'], {
+      encoding: 'utf8', windowsHide: true
+    });
+    const executable = probe.status === 0 ? probe.stdout.trim().split(/\r?\n/).pop() : '';
+    if (executable && require('node:fs').existsSync(executable)) return executable;
+    throw new Error('EEGRT requires Python 3.10 for its saved model. Install Python 3.10 or create apps\\EEGRT\\.venv with `py -3.10 -m venv .venv`, install apps\\EEGRT\\requirements.txt there, and restart EEGRT.');
+  }
+  return 'python3.10';
 }
 
 function runPythonScript(scriptName, args) {
