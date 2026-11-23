@@ -4,6 +4,7 @@ let EXPECTED_CHANNELS = [
 let MODEL_RATE_HZ = 500;
 const palette = ['#64e2c3','#8bb8ff','#d4a6ff','#ffbc79','#ff8298','#6ed7ef','#b6e573','#f18bc9',
   '#8bdb99','#bba7ff','#e0cf77','#68b4ba','#f19f72','#a9c2e8','#d1869d','#78d2ae','#b9a0e8','#d1a36d','#78a6d1'];
+const bandPalette = { delta: '#8bb8ff', theta: '#d4a6ff', alpha: '#64e2c3', beta: '#ffbc79', gamma: '#ff8298' };
 const ui = {
   stream: document.getElementById('streamSelect'),
   streamInfo: document.getElementById('streamInfo'),
@@ -14,7 +15,7 @@ const ui = {
   start: document.getElementById('startButton'), stop: document.getElementById('stopButton'),
   report: document.getElementById('reportButton'), status: document.getElementById('statusMessage'),
   sessionList: document.getElementById('sessionList'), eegCanvas: document.getElementById('eegCanvas'),
-  stressCanvas: document.getElementById('stressCanvas')
+  stressCanvas: document.getElementById('stressCanvas'), bandCanvas: document.getElementById('bandCanvas')
 };
 
 let streams = [];
@@ -26,6 +27,7 @@ let predictions = [];
 let activeSession = null;
 let activeModel = null;
 let finalReport = null;
+const defaultStressTrendNote = 'Updates live as EEG samples arrive; the score changes after each complete 4 s window, then every 2 s.';
 
 function setStatus(message, kind = '') {
   ui.status.textContent = message;
@@ -124,7 +126,11 @@ function resetDisplay() {
   document.getElementById('waveStart').textContent = '--';
   document.getElementById('waveEnd').textContent = '--';
   document.getElementById('trendEnd').textContent = '00:00';
-  drawEeg(); drawStress();
+  const trendNote = document.getElementById('stressTrendNote');
+  trendNote.textContent = defaultStressTrendNote;
+  trendNote.classList.remove('warning');
+  drawEeg(); drawStress(); drawBands();
+  document.getElementById('bandTrendEnd').textContent = '00:00';
 }
 
 async function startLive() {
@@ -217,18 +223,24 @@ function handleLiveEvent(event) {
         const rate = 1 / intervals[Math.floor(intervals.length / 2)];
         document.getElementById('rateMetric').innerHTML = `${rate.toFixed(1)} <em>Hz</em>`;
       }
-      document.getElementById('elapsedMetric').textContent = clockText(timestamps[timestamps.length - 1] - (activeSession?.first_timestamp || timestamps[0]));
-      document.getElementById('waveEnd').textContent = clockText(total / Number(activeSession?.nominal_sampling_rate_hz || 500));
-      document.getElementById('waveStart').textContent = clockText(Math.max(0, total / Number(activeSession?.nominal_sampling_rate_hz || 500) - 5));
-      document.getElementById('trendEnd').textContent = clockText(total / Number(activeSession?.nominal_sampling_rate_hz || 500));
+      const elapsed = Math.max(0, timestamps[timestamps.length - 1] - (activeSession?.first_timestamp ?? timestamps[0]));
+      if (activeSession) activeSession.latest_elapsed_seconds = elapsed;
+      document.getElementById('elapsedMetric').textContent = clockText(elapsed);
+      document.getElementById('waveEnd').textContent = clockText(elapsed);
+      document.getElementById('waveStart').textContent = clockText(Math.max(0, elapsed - 5));
+      document.getElementById('trendEnd').textContent = clockText(elapsed);
     }
     drawEeg();
+    drawStress();
+    drawBands();
     return;
   }
   if (event.type === 'prediction') {
     predictions.push(event.prediction);
     renderPrediction(event.prediction);
+    updateStressTrendNote();
     drawStress();
+    drawBands();
     return;
   }
   if (event.type === 'session_stopped') {
@@ -237,7 +249,7 @@ function handleLiveEvent(event) {
       predictions: event.predictions || predictions, model: event.model || null,
       model_algorithm: event.model?.algorithm || 'unknown' };
     restoreControls();
-    document.getElementById('dbStatus').textContent = 'Local archive'; setDot('dbDot', 'online');
+    document.getElementById('archiveStatus').textContent = 'Local archive'; setDot('archiveDot', 'online');
     setStatus(event.summary?.window_count
       ? `Session saved locally. ${event.summary.window_count} prediction windows; report is ready to download.`
       : `Session saved locally. No predictions were produced.${event.inference_block_reason ? ` ${event.inference_block_reason}` : ''}`,
@@ -274,14 +286,28 @@ function renderPrediction(prediction) {
   }));
 }
 
+function updateStressTrendNote() {
+  const recent = predictions.slice(-5)
+    .map(item => Number(item.stress_probability))
+    .filter(Number.isFinite);
+  const note = document.getElementById('stressTrendNote');
+  if (recent.length >= 3 && Math.max(...recent) - Math.min(...recent) < 1e-8) {
+    note.textContent = `Model score unchanged across ${recent.length} consecutive windows (${(recent[recent.length - 1] * 100).toFixed(1)}%). The chart is receiving predictions; check whether the incoming signal scale matches the data used to train the model.`;
+    note.classList.add('warning');
+  } else {
+    note.textContent = defaultStressTrendNote;
+    note.classList.remove('warning');
+  }
+}
+
 async function refreshSessions() {
   if (listings) return;
   listings = true; ui.refreshSessions.disabled = true;
   try {
     const result = await window.eegApp.listSessions(100);
     const sessions = result.sessions || [];
-    document.getElementById('dbStatus').textContent = `Local archive · ${sessions.length} sessions`;
-    setDot('dbDot', 'online');
+    document.getElementById('archiveStatus').textContent = `Local archive · ${sessions.length} sessions`;
+    setDot('archiveDot', 'online');
     if (!sessions.length) {
       ui.sessionList.innerHTML = '<div class="empty-state">No saved sessions yet. Completed sessions will appear here.</div>';
       return;
@@ -304,7 +330,7 @@ async function refreshSessions() {
       item.append(details, actions); return item;
     }));
   } catch (error) {
-    document.getElementById('dbStatus').textContent = 'Local archive error'; setDot('dbDot','offline');
+    document.getElementById('archiveStatus').textContent = 'Local archive error'; setDot('archiveDot','offline');
     const message = document.createElement('div'); message.className = 'empty-state'; message.textContent = error.message;
     ui.sessionList.replaceChildren(message);
   } finally { listings = false; ui.refreshSessions.disabled = false; }
@@ -348,6 +374,7 @@ async function loadSavedSession(sessionId) {
     const session = report.session;
     resetDisplay();
     predictions = report.predictions;
+    updateStressTrendNote();
     finalReport = report;
     activeSession = session;
     labels = session.channel_labels_in_stream_order || session.channel_labels || [];
@@ -367,7 +394,7 @@ async function loadSavedSession(sessionId) {
     const last = predictions[predictions.length - 1];
     if (last) renderPrediction(last);
     else document.getElementById('predictionList').innerHTML = '<div class="empty-state">No predictions were saved for this session.</div>';
-    drawEeg(); drawStress();
+    drawEeg(); drawStress(); drawBands();
     ui.report.disabled = false;
     setStatus(`Loaded ${predictions.length} saved prediction windows for ${session.participant_name || session.participant_id}. Raw waveform data is only available in the local recording.`, 'success');
   } catch (error) { setStatus(error.message, 'error'); }
@@ -402,9 +429,69 @@ function drawStress() {
   const pad={left:36,right:10,top:12,bottom:20},plotW=width-pad.left-pad.right,plotH=height-pad.top-pad.bottom;
   ctx.font='8px Consolas';ctx.fillStyle='#74859c';ctx.strokeStyle='#26364a';
   [0,.5,1].forEach(value=>{const y=pad.top+(1-value)*plotH;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(width-pad.right,y);ctx.stroke();ctx.fillText(`${Math.round(value*100)}%`,4,y+3);});
-  const valid=predictions.filter(item=>Number.isFinite(Number(item.stress_probability)));if(!valid.length){ctx.fillStyle='#77889f';ctx.font='10px Segoe UI';ctx.fillText('Trend appears after the first complete window',pad.left+8,height/2);return;}
-  const maxTime=Math.max(4,Number(valid[valid.length-1].elapsed_seconds)||valid.length*2);ctx.strokeStyle='#f2ad7a';ctx.lineWidth=2;ctx.beginPath();
-  valid.forEach((item,index)=>{const x=pad.left+(Number(item.elapsed_seconds)/maxTime)*plotW,y=pad.top+(1-Math.max(0,Math.min(1,Number(item.stress_probability))))*plotH;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  const valid=predictions.filter(item=>Number.isFinite(Number(item.stress_probability)));
+  const latestElapsed=Number(activeSession?.latest_elapsed_seconds)||0;
+  if(!valid.length){
+    ctx.fillStyle='#77889f';ctx.font='10px Segoe UI';
+    const progress=Math.min(4,latestElapsed).toFixed(1);
+    ctx.fillText(active?'Collecting first window · '+progress+' / 4 s':'Trend appears after the first complete window',pad.left+8,height/2);
+    return;
+  }
+  const lastPrediction=valid[valid.length-1];
+  const lastPredictionTime=Number(lastPrediction.elapsed_seconds)||0;
+  const maxTime=Math.max(4,latestElapsed,lastPredictionTime);
+  ctx.strokeStyle='#f2ad7a';ctx.lineWidth=2;ctx.beginPath();
+  valid.forEach((item,index)=>{const x=pad.left+(Number(item.elapsed_seconds)/maxTime)*plotW,y=pad.top+(1-Math.max(0,Math.min(1,Number(item.stress_probability))))*plotH;if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  if(active && latestElapsed>lastPredictionTime){
+    const lastY=pad.top+(1-Math.max(0,Math.min(1,Number(lastPrediction.stress_probability))))*plotH;
+    ctx.lineTo(width-pad.right,lastY);
+  }
+  ctx.stroke();
+}
+
+function drawBands() {
+  const result = canvasSize(ui.bandCanvas); if (!result) return;
+  const { ctx, width, height } = result;
+  ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#091320'; ctx.fillRect(0, 0, width, height);
+  const bands = Object.keys(bandPalette);
+  document.getElementById('bandLegend').innerHTML = bands.map(band =>
+    `<span><i style="background:${bandPalette[band]}"></i>${band[0].toUpperCase()}${band.slice(1)}</span>`).join('');
+  const pad = { left: 42, right: 10, top: 12, bottom: 20 };
+  const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
+  ctx.font = '8px Consolas'; ctx.fillStyle = '#74859c'; ctx.strokeStyle = '#26364a';
+  [0, .5, 1].forEach(value => {
+    const y = pad.top + (1 - value) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
+    ctx.fillText(`${Math.round(value * 100)}%`, 4, y + 3);
+  });
+  const points = predictions.filter(item => item.relative_band_power &&
+    bands.some(band => Number.isFinite(Number(item.relative_band_power[band]))));
+  if (!points.length) {
+    ctx.fillStyle = '#77889f'; ctx.font = '10px Segoe UI';
+    ctx.fillText('Band power appears after the first complete EEG window', pad.left + 8, height / 2);
+    return;
+  }
+  const latestElapsed = Number(activeSession?.latest_elapsed_seconds) || 0;
+  const lastTime = Number(points[points.length - 1].elapsed_seconds) || 0;
+  const maxTime = Math.max(4, latestElapsed, lastTime);
+  for (const band of bands) {
+    const valid = points.filter(item => Number.isFinite(Number(item.relative_band_power[band])));
+    if (!valid.length) continue;
+    ctx.strokeStyle = bandPalette[band]; ctx.lineWidth = 1.8; ctx.beginPath();
+    valid.forEach((item, index) => {
+      const value = Math.max(0, Math.min(1, Number(item.relative_band_power[band])));
+      const x = pad.left + (Number(item.elapsed_seconds) / maxTime) * plotW;
+      const y = pad.top + (1 - value) * plotH;
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    if (active && latestElapsed > lastTime) {
+      const lastValue = Math.max(0, Math.min(1, Number(valid[valid.length - 1].relative_band_power[band])));
+      const y = pad.top + (1 - lastValue) * plotH;
+      ctx.lineTo(width - pad.right, y);
+    }
+    ctx.stroke();
+  }
+  document.getElementById('bandTrendEnd').textContent = clockText(maxTime);
 }
 
 ui.refreshStreams.addEventListener('click', discoverStreams);
@@ -422,5 +509,5 @@ window.eegApp.onLiveExit(result => {
     setStatus(result.detail || `Acquisition process exited with code ${result.exitCode}.`, 'error');
   }
 });
-window.addEventListener('resize', () => { drawEeg(); drawStress(); });
+window.addEventListener('resize', () => { drawEeg(); drawStress(); drawBands(); });
 discoverStreams(); refreshSessions();

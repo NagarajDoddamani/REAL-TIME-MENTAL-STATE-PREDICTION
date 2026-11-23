@@ -190,6 +190,13 @@ class TrainedModel:
         if list(features) != self.feature_names:
             raise ValueError("live feature names/order do not match saved model metadata")
         x = np.asarray([[features[key] for key in self.feature_names]], dtype=float)
+        # Dashboard summary only: reuse the exact relative-power features sent
+        # to the fitted model. This does not alter the model input vector.
+        bands = self.config.get("frequency_bands_hz", {})
+        relative_band_power = {
+            band: float(np.mean([features[f"{channel}_{band}_relative_power"] for channel in self.channels]))
+            for band in bands
+        }
         label = int(self.model.predict(x)[0])
         classes = [int(value) for value in getattr(self.model, "classes_", [])]
         result: dict[str, Any] = {"window_index": window_index, "window_start_timestamp": start_timestamp,
@@ -198,6 +205,7 @@ class TrainedModel:
             "prediction_text": {0: "Predicted baseline condition", 1: "Predicted stress condition"}.get(label, "Unknown class"),
             "model_algorithm": self.metadata.get("model_algorithm"),
             "model_version": self.metadata.get("model_created_utc"),
+            "relative_band_power": relative_band_power,
             "units_status": self.metadata.get("signal_units_status", "unverified")}
         if hasattr(self.model, "predict_proba"):
             probabilities = self.model.predict_proba(x)[0]

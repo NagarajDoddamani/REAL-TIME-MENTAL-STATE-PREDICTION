@@ -76,6 +76,10 @@ def session_report(session_id: str, root: Path = DEFAULT_ARCHIVE) -> dict[str, A
             if prediction_path.exists():
                 with prediction_path.open("r", encoding="utf-8-sig", newline="") as handle:
                     for row in csv.DictReader(handle):
+                        try:
+                            row["relative_band_power"] = json.loads(row.pop("relative_band_power_json", "") or "{}")
+                        except (json.JSONDecodeError, TypeError):
+                            row["relative_band_power"] = {}
                         for key in ("window_index", "window_start_timestamp", "window_end_timestamp",
                                     "baseline_probability", "stress_probability"):
                             if row.get(key) not in (None, ""):
@@ -129,8 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     report.add_argument("--session-id", required=True)
     args = parser.parse_args(argv)
     try:
-        payload = ({"ok": True, "sessions": list_sessions(args.limit)} if args.command == "sessions"
-                   else {"ok": True, **session_report(args.session_id)})
+        if args.command == "sessions":
+            payload = {"ok": True, "sessions": list_sessions(args.limit)}
+        else:
+            payload = {"ok": True, **session_report(args.session_id)}
         print(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         return 0
     except Exception as exc:

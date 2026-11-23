@@ -25,7 +25,7 @@ class LocalRecording:
         self.pred_file = self.predictions_path.open("w", encoding="utf-8", newline="")
         self.pred_writer = csv.DictWriter(self.pred_file, fieldnames=["window_index", "window_start_timestamp",
             "window_end_timestamp", "elapsed_seconds", "prediction", "predicted_condition", "baseline_probability",
-            "stress_probability", "model_algorithm", "model_version"], lineterminator="\n")
+            "stress_probability", "relative_band_power_json", "model_algorithm", "model_version"], lineterminator="\n")
         self.pred_writer.writeheader()
         self.event_file = self.events_path.open("w", encoding="utf-8", newline="")
         self.event_writer = csv.writer(self.event_file, lineterminator="\n")
@@ -40,7 +40,9 @@ class LocalRecording:
         self.sample_file.flush()
 
     def write_prediction(self, result: dict[str, Any]) -> None:
-        self.pred_writer.writerow({key: result.get(key) for key in self.pred_writer.fieldnames})
+        row = {key: result.get(key) for key in self.pred_writer.fieldnames}
+        row["relative_band_power_json"] = json.dumps(result.get("relative_band_power", {}), allow_nan=False)
+        self.pred_writer.writerow(row)
         self.pred_file.flush()
 
     def write_events(self, samples: list[list[Any]], timestamps: list[float]) -> None:

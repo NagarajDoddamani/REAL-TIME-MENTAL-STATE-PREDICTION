@@ -23,7 +23,7 @@
         <div><p class="eyebrow">MITSAR EEG · LIVE WORKSPACE</p><h1>EEG session monitor</h1><p class="subtitle">Acquire, analyze, and review a participant session in one place.</p></div>
         <div class="top-actions">
           <div class="status-pill"><i id="lslDot"></i><span id="lslStatus">LSL not checked</span></div>
-          <div class="status-pill"><i id="dbDot"></i><span id="dbStatus">Local archive ready</span></div>
+          <div class="status-pill"><i id="archiveDot"></i><span id="archiveStatus">Local archive ready</span></div>
         </div>
       </header>
 
@@ -64,13 +64,21 @@
             <p class="eyebrow">LATEST MODEL ESTIMATE</p>
             <h2 id="latestPrediction">Waiting for EEG window</h2>
             <p id="latestPredictionTime" class="subline">A complete 4-second window is required.</p>
-            <div class="score-row"><div><span class="metric-label">STRESS SCORE · UNCALIBRATED</span><strong id="latestScore">--%</strong></div><div class="score-track"><i id="scoreBar"></i></div></div>
-            <p class="disclaimer">Experimental-condition estimate only; not a clinical diagnosis.</p>
+            <div class="score-row"><div><span class="metric-label">STRESS-CONDITION MODEL OUTPUT</span><strong id="latestScore">--%</strong></div><div class="score-track"><i id="scoreBar"></i></div></div>
+            <p class="disclaimer">Class 1 model probability; calibration is not validated. Experimental condition only, not a clinical diagnosis.</p>
           </section>
           <section class="panel chart-panel stress-panel">
             <div class="chart-heading"><div><p class="eyebrow">SESSION TREND</p><h2>Stress score</h2></div><span class="trend-key"><i></i>Model output</span></div>
+            <p id="stressTrendNote" class="chart-note">Updates live as EEG samples arrive; the score changes after each complete 4 s window, then every 2 s.</p>
             <div class="canvas-wrap trend-wrap"><canvas id="stressCanvas" aria-label="Stress score trend"></canvas></div>
             <div class="time-axis"><span>SESSION START</span><span id="trendEnd">00:00</span></div>
+          </section>
+          <section class="panel chart-panel band-panel">
+            <div class="chart-heading"><div><p class="eyebrow">EXTRACTED EEG FEATURES</p><h2>Relative EEG band power</h2></div><span class="trend-key">Mean across 19 channels</span></div>
+            <p class="chart-note">Welch relative power from the same 4 s windows used for prediction; updates every 2 s. Relative values are unitless.</p>
+            <div class="canvas-wrap band-wrap"><canvas id="bandCanvas" aria-label="Relative delta, theta, alpha, beta, and gamma power over time"></canvas></div>
+            <div class="band-legend" id="bandLegend" aria-label="Frequency band legend"></div>
+            <div class="time-axis"><span>SESSION START</span><span id="bandTrendEnd">00:00</span></div>
           </section>
           <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">LIVE RESULTS</p><h2>Recent prediction windows</h2></div><span id="historyCount" class="small-count">0</span></div><div id="predictionList" class="prediction-list"><div class="empty-state">Predictions will appear after the first complete window.</div></div></section>
         </div>
