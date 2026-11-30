@@ -58,14 +58,6 @@ h2 { margin-top: 4px; font-size: 15px; font-weight: 600; letter-spacing: -.2px; 
 .stream-info { min-height: 30px; margin-top: 10px; border-top: 1px solid var(--line-soft); padding-top: 9px; color: #788aa1; font: 9px Consolas,monospace; line-height: 1.6; overflow-wrap: anywhere; }
 .stream-info.ready { color: #8ed9c1; }
 .stream-info.warning { color: #f1bd82; }
-.channel-mapping { margin: 8px 0 10px; padding: 11px 12px; background: #0c1724; }
-.channel-mapping[hidden] { display: none; }
-.mapping-warning,.mapping-status { margin-top: 7px; color: #e4b778; font-size: 9px; line-height: 1.5; }
-.mapping-status { color: #8da0b7; }
-.mapping-status.ready { color: #8ed9c1; }
-.channel-mapping-grid { display: grid; grid-template-columns: repeat(5,minmax(105px,1fr)); gap: 7px; margin-top: 9px; }
-.channel-map-field { display: grid; gap: 4px; color: #91a1b5; font: 8px Consolas,monospace; }
-.channel-map-field select { width: 100%; height: 29px; border: 1px solid #2b3c51; border-radius: 6px; background: #0b1522; padding: 0 7px; color: var(--text); font: 9px "Segoe UI",sans-serif; }
 .setup-footer { justify-content: space-between; gap: 16px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
 .privacy-note { color: #76879e; font-size: 9px; line-height: 1.5; }
 .setup-actions { gap: 8px; flex: none; }

@@ -36,12 +36,6 @@
           <button id="refreshStreamsButton" class="button secondary">Refresh streams</button>
         </div>
         <div id="streamInfo" class="stream-info">Start EEGStudio's LSL Outlet, then discover streams.</div>
-        <section id="channelMappingPanel" class="channel-mapping panel" hidden aria-labelledby="channelMappingTitle">
-          <div class="section-heading"><div><p class="eyebrow">UNLABELLED LSL STREAM</p><h2 id="channelMappingTitle">Map EEG electrodes to stream channels</h2></div><button id="saveChannelMappingButton" class="button secondary" type="button">Save verified mapping</button></div>
-          <p class="mapping-warning">The outlet does not publish electrode labels. Choose each channel only from a verified EEGStudio/device channel map. EEGRT will not assume that the first 19 channels are EEG.</p>
-          <div id="channelMappingGrid" class="channel-mapping-grid"></div>
-          <div id="channelMappingStatus" class="mapping-status" role="status">No channel mapping saved for this stream.</div>
-        </section>
         <div class="setup-footer">
           <p class="privacy-note">EEG samples, participant details, predictions, and report data are saved locally on this computer.</p>
           <div class="setup-actions"><button id="startButton" class="button primary" disabled>Start live session</button><button id="stopButton" class="button stop" disabled>Stop and save session</button><button id="reportButton" class="button secondary" disabled>Download PDF report</button></div>

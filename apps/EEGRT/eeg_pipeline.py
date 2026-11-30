@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import importlib.metadata
 import math
+import re
 import sys
 from collections import deque
 from dataclasses import dataclass
@@ -33,7 +34,14 @@ def extract_stream_metadata(info: Any) -> StreamMetadata:
     try:
         node = info.desc().child("channels").child("channel")
         for _ in range(int(info.channel_count())):
-            labels.append((node.child_value("label") or "").strip())
+            # LSL convention is <label>; some producers use <name>. Read
+            # recognized metadata fields, never infer a label from position.
+            label = ""
+            for field in ("label", "name", "channel_name"):
+                label = (node.child_value(field) or "").strip()
+                if label:
+                    break
+            labels.append(label)
             node = node.next_sibling()
     except (AttributeError, TypeError):
         labels = []
@@ -52,36 +60,22 @@ def extract_stream_metadata(info: Any) -> StreamMetadata:
                           str(fmt_name), labels, str(info.uid()))
 
 
-def map_eeg_channels(labels: list[str], expected: list[str],
-                     explicit_indices: dict[str, int] | None = None,
-                     channel_count: int | None = None) -> dict[str, int]:
-    """Map EEG channels by exact labels or a validated, operator-supplied index map."""
-    count = int(channel_count if channel_count is not None else len(labels))
-    normalized_expected = {name.casefold(): name for name in expected}
-    if explicit_indices is not None:
-        supplied = {str(name).strip().casefold(): index for name, index in explicit_indices.items()}
-        if set(supplied) != set(normalized_expected):
-            missing = [name for key, name in normalized_expected.items() if key not in supplied]
-            extra = [name for name in supplied if name not in normalized_expected]
-            raise ValueError(f"explicit channel map must contain exactly the 19 model channels; missing={missing}, extra={extra}")
-        result: dict[str, int] = {}
-        for key, name in normalized_expected.items():
-            index = supplied[key]
-            if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < count:
-                raise ValueError(f"explicit channel index for {name} must be an integer from 0 to {count - 1}")
-            label = str(labels[index]).strip() if index < len(labels) else ""
-            if label and label.casefold() != key:
-                raise ValueError(f"explicit map assigns {name} to stream channel {index + 1}, labelled {label!r}")
-            result[name] = index
-        if len(set(result.values())) != len(expected):
-            raise ValueError("explicit channel map assigns more than one EEG electrode to the same stream channel")
-        return result
+def map_eeg_channels(labels: list[str], expected: list[str]) -> dict[str, int]:
+    """Automatically map expected EEG electrodes by labels; ignore extra LSL channels."""
     if not labels or not any(str(label).strip() for label in labels):
         raise ValueError(
             "LSL stream channel labels are blank or unavailable; cannot safely map the 19 EEG electrodes. "
-            "Expose the EEG channel labels in EEGStudio or supply an operator-verified channel-index map."
+            "Enable/publish electrode labels in EEGStudio's LSL Outlet. Automatic selection requires names."
         )
-    normalized = [label.strip().casefold() for label in labels]
+    expected_keys = {name.casefold() for name in expected}
+    normalized = []
+    for label in labels:
+        value = str(label).strip().casefold()
+        # Accept common labels such as "Fp1-Av", "EEG Fp1", and
+        # "Fp1 (REF)" while avoiding partial matches such as "Fp10".
+        matches = [token for token in re.findall(r"[a-z0-9]+", value)
+                   if token in expected_keys]
+        normalized.append(matches[0] if len(set(matches)) == 1 else value)
     named_labels = [value for value in normalized if value]
     duplicates = sorted({value for value in named_labels if named_labels.count(value) > 1})
     if duplicates:

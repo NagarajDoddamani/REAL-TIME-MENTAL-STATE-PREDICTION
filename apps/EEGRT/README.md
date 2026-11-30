@@ -33,8 +33,9 @@ network connection or database.
 
 ## Simulate an EEGStudio LSL outlet from the project CSV
 
-This uses the first 19 EEG columns of `data/raw/Hema_sunkad.csv`, preserves their
-sample order and values, and publishes a stream named `EEGdume` at 500 samples
+This selects the configured 19 EEG channels by CSV header name from
+`data/raw/Hema_sunkad.csv`, preserves their sample order and values, and
+publishes a stream named `EEGdume` at 500 samples
 per second. The input file has 78,176 samples, so a complete replay takes about
 156 seconds. Replay timestamps are generated at the configured rate because
 this CSV does not contain a timestamp for every sample. The stream is clearly
@@ -87,16 +88,14 @@ python .\eeg_cli.py discover
 ## Signal and model safeguards
 
 The application preserves incoming samples and timestamps without filtering,
-normalization, or resampling. It requires a compatible observed rate and a
-verified mapping for model inference. If labels are absent, generic `Ch 01`-style
-columns are used only to preserve and display the recording. The setup panel
-then provides a manual channel mapper: assign each of the 19 electrodes to a
-distinct `Ch NN` only after checking the actual EEGStudio/device channel order.
-The map is saved locally by stream source and channel count, checked against
-any labels that are present, and included in session metadata. Do not guess the
-first 19 channels; leave inference blocked until the map is verified. Rate
-estimation uses total received samples divided by their timestamp span, while
-each model window is still formed from exactly 2,000 ordered samples and its
+normalization, or resampling. It automatically selects the 19 expected model
+channels by their LSL labels, ignores extra channels, and recognizes common
+reference suffixes such as `Fp1-Av`. If labels are absent, generic `Ch 01`-style
+columns are used only to preserve and display the recording and inference stays
+blocked. The application never guesses that the first 19 channels are EEG;
+enable electrode labels in the EEGStudio LSL outlet for automatic selection.
+Rate estimation uses total received samples divided by their timestamp span,
+while each model window contains exactly 2,000 ordered samples and its
 timestamp span is validated. Original timestamps are never changed. Signal
 units and whether EEGStudio's configured filters affect the LSL signal remain
 unverified.

@@ -128,17 +128,6 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     # Resolver StreamInfo descriptions are partial; get channel metadata after connection.
     meta = extract_stream_metadata(inlet.info())
     raw_channel_labels = list(meta.channel_labels)
-    explicit_channel_map = None
-    map_json = getattr(args, "channel_map_json", None)
-    if map_json:
-        try:
-            explicit_channel_map = json.loads(map_json)
-        except json.JSONDecodeError as exc:
-            inlet.close_stream()
-            raise ValueError(f"invalid explicit channel-map JSON: {exc}") from exc
-        if not isinstance(explicit_channel_map, dict):
-            inlet.close_stream()
-            raise ValueError("explicit channel map must be a JSON object of EEG label to zero-based stream index")
     try:
         if len(raw_channel_labels) > meta.channel_count:
             raise RuntimeError("stream metadata has more channel labels than samples; refusing to record")
@@ -150,10 +139,8 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         channel_mapping_method = None
         if inference_enabled:
             try:
-                channel_map = map_eeg_channels(raw_channel_labels, model.channels,
-                                               explicit_channel_map, meta.channel_count)
-                channel_mapping_method = ("operator_index_map" if explicit_channel_map is not None
-                                          else "stream_channel_labels")
+                channel_map = map_eeg_channels(raw_channel_labels, model.channels)
+                channel_mapping_method = "stream_channel_labels"
                 if meta.nominal_srate <= 0 or not np.isclose(meta.nominal_srate, expected, rtol=args.rate_tolerance):
                     raise ValueError(f"nominal stream rate {meta.nominal_srate:g} Hz is incompatible with model rate {expected:g} Hz")
                 model_indices = [channel_map[channel] for channel in model.channels]
@@ -216,7 +203,6 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "model_validation_accuracy": model.metadata.get("selected_model_cv_metrics", {}).get("accuracy") if model else None,
         "model_validation_macro_f1": model.metadata.get("selected_model_cv_metrics", {}).get("f1_macro") if model else None,
         "channel_labels_used": model.channels if model else [],
-        "channel_mapping_method": channel_mapping_method,
         "prediction_enabled": inference_enabled,
         "inference_block_reason": inference_block_reason,
         "signal_units": "unknown", "device": ("simulated LSL test publisher; not Mitsar hardware"
@@ -251,7 +237,6 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
             if meta.source_id.startswith("RECORDED_CSV_") else
             {"manufacturer": "Mitsar", "model": "SmartBCI x24", "serial": "6952015"}),
         "selected_eeg_channel_indices": ({name: index for name, index in zip(model.channels, model_indices)} if model else None),
-        "channel_mapping_method": channel_mapping_method,
         "event_stream": ({"name": event_meta.name, "type": event_meta.stream_type,
             "source_id": event_meta.source_id, "channel_count": event_meta.channel_count,
             "channel_labels": event_meta.channel_labels} if event_meta else None),
@@ -466,8 +451,6 @@ def main(argv: list[str] | None = None) -> int:
         cmd.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
         cmd.add_argument("--model", type=Path, default=DEFAULT_MODEL)
         cmd.add_argument("--model-metadata", type=Path, default=DEFAULT_MODEL_METADATA)
-        cmd.add_argument("--channel-map-json",
-                         help="operator-verified JSON object mapping each EEG label to a zero-based LSL channel index")
         cmd.add_argument("--json-events", action="store_true", help="emit JSON events for the Electron live interface")
         cmd.add_argument("--allow-unmapped", action="store_true",
                          help="continue raw local acquisition but disable inference when model input validation fails")

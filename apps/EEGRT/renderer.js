@@ -15,11 +15,7 @@ const ui = {
   start: document.getElementById('startButton'), stop: document.getElementById('stopButton'),
   report: document.getElementById('reportButton'), status: document.getElementById('statusMessage'),
   sessionList: document.getElementById('sessionList'), eegCanvas: document.getElementById('eegCanvas'),
-  stressCanvas: document.getElementById('stressCanvas'), bandCanvas: document.getElementById('bandCanvas'),
-  channelMappingPanel: document.getElementById('channelMappingPanel'),
-  channelMappingGrid: document.getElementById('channelMappingGrid'),
-  saveChannelMapping: document.getElementById('saveChannelMappingButton'),
-  channelMappingStatus: document.getElementById('channelMappingStatus')
+  stressCanvas: document.getElementById('stressCanvas'), bandCanvas: document.getElementById('bandCanvas')
 };
 
 let streams = [];
@@ -45,62 +41,12 @@ function clockText(seconds) {
   return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
 function selectedStream() { return streams.find(item => item.stream_id === ui.stream.value) || null; }
-function channelMapStorageKey(stream) {
-  return `eegrt.channel-map.${stream.source_id || stream.name || 'unknown'}.${stream.channel_count}`;
-}
-function readChannelMap(stream) {
-  if (!stream) return null;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(channelMapStorageKey(stream)) || 'null');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
-  } catch { return null; }
-}
-function currentChannelMap() {
-  const mapping = {};
-  for (const select of ui.channelMappingGrid.querySelectorAll('select[data-eeg-channel]')) {
-    if (!select.value) return null;
-    mapping[select.dataset.eegChannel] = Number(select.value);
-  }
-  const indexes = Object.values(mapping);
-  return indexes.length === EXPECTED_CHANNELS.length && new Set(indexes).size === indexes.length
-    ? mapping : null;
-}
-function renderChannelMapEditor(stream) {
-  if (!stream) {
-    ui.channelMappingPanel.hidden = true;
-    return;
-  }
-  const labels = stream.channel_labels || [];
-  const named = new Map(labels.map((label, index) => [String(label || '').trim().toLowerCase(), index]).filter(([label]) => label));
-  const hasAllModelLabels = EXPECTED_CHANNELS.every(channel => named.has(channel.toLowerCase()));
-  ui.channelMappingPanel.hidden = hasAllModelLabels;
-  if (ui.channelMappingPanel.hidden) return;
-
-  const stored = readChannelMap(stream);
-  ui.channelMappingGrid.replaceChildren(...EXPECTED_CHANNELS.map(channel => {
-    const label = document.createElement('label');
-    label.className = 'channel-map-field';
-    const title = document.createElement('span');
-    title.textContent = channel;
-    const select = document.createElement('select');
-    select.dataset.eegChannel = channel;
-    select.add(new Option('Select channel', ''));
-    for (let index = 0; index < Number(stream.channel_count || 0); index += 1) {
-      const publishedLabel = String(labels[index] || '').trim();
-      select.add(new Option(`Ch ${String(index + 1).padStart(2, '0')}${publishedLabel ? ` · ${publishedLabel}` : ''}`, String(index)));
-    }
-    if (stored && Number.isInteger(stored[channel])) select.value = String(stored[channel]);
-    label.append(title, select);
-    return label;
-  }));
-  const complete = Boolean(stored && EXPECTED_CHANNELS.every(channel => Number.isInteger(stored[channel])) &&
-    new Set(Object.values(stored)).size === EXPECTED_CHANNELS.length &&
-    Object.values(stored).every(index => index >= 0 && index < Number(stream.channel_count)));
-  ui.channelMappingStatus.textContent = complete
-    ? 'A unique channel map is saved locally for this stream. Verify it against the EEGStudio montage before using it.'
-    : 'Map all 19 electrodes to distinct stream channels, then save. Indices are selected by the visible Ch number.';
-  ui.channelMappingStatus.classList.toggle('ready', complete);
-  ui.saveChannelMapping.disabled = active;
+function canonicalChannelLabel(label) {
+  const normalized = String(label || '').trim().toLowerCase();
+  const tokens = normalized.match(/[a-z0-9]+/g) || [];
+  const matches = [...new Set(tokens.filter(token =>
+    EXPECTED_CHANNELS.some(channel => channel.toLowerCase() === token)))];
+  return matches.length === 1 ? matches[0] : normalized;
 }
 function updateStartState() {
   ui.start.disabled = active || !selectedStream() || !ui.participantId.value.trim() || !ui.participantName.value.trim();
@@ -111,10 +57,9 @@ function renderStreamInfo() {
   ui.streamInfo.className = 'stream-info';
   if (!stream) {
     ui.streamInfo.textContent = 'Start EEGStudio’s LSL Outlet, then discover and select its EEG stream.';
-    renderChannelMapEditor(null);
     updateStartState(); return;
   }
-  const labelSet = new Set((stream.channel_labels || []).map(label => String(label).trim().toLowerCase()).filter(Boolean));
+  const labelSet = new Set((stream.channel_labels || []).map(canonicalChannelLabel).filter(Boolean));
   const missing = EXPECTED_CHANNELS.filter(channel => !labelSet.has(channel.toLowerCase()));
   const labelsKnown = missing.length === 0;
   const rateCompatible = Number(stream.nominal_srate) > 0 && Math.abs(Number(stream.nominal_srate) - MODEL_RATE_HZ) / MODEL_RATE_HZ <= 0.02;
@@ -139,7 +84,6 @@ function renderStreamInfo() {
     ui.streamInfo.classList.add('warning');
   }
   ui.streamInfo.textContent = values.join('  |  ');
-  renderChannelMapEditor(stream);
   updateStartState();
 }
 
@@ -209,13 +153,10 @@ async function startLive() {
   document.getElementById('sideStatus').textContent = 'STARTING';
   ui.stop.disabled = false; ui.start.disabled = true;
   ui.stream.disabled = true; ui.participantId.disabled = true; ui.participantName.disabled = true;
-  ui.saveChannelMapping.disabled = true;
   setStatus('Connecting to the selected LSL stream and validating channel metadata…', 'working');
   try {
-    const channelMap = readChannelMap(stream);
     await window.eegApp.startLive({ streamUid: stream.stream_id,
-      participantId: ui.participantId.value.trim(), participantName: ui.participantName.value.trim(),
-      channelMap });
+      participantId: ui.participantId.value.trim(), participantName: ui.participantName.value.trim() });
   } catch (error) {
     active = false; restoreControls(); setStatus(error.message, 'error');
   }
@@ -233,7 +174,6 @@ function restoreControls() {
   active = false;
   ui.stream.disabled = false; ui.participantId.disabled = false; ui.participantName.disabled = false;
   ui.stop.disabled = true;
-  ui.saveChannelMapping.disabled = false;
   document.getElementById('sideStatus').textContent = 'READY';
   setDot('sideDot', 'side-ready');
   document.getElementById('waveformStatus').textContent = samples.length ? 'SESSION COMPLETE' : 'NO SIGNAL';
@@ -260,9 +200,7 @@ function handleLiveEvent(event) {
     if (!event.inference_enabled) {
       setStatus(`Live signal is being recorded locally. Model predictions are disabled: ${event.inference_block_reason || 'model input validation failed.'}`, 'error');
     } else {
-      const mappingNote = event.channel_mapping_method === 'operator_index_map'
-        ? ' Using the saved operator-verified channel map.' : '';
-      setStatus(`Live session started for ${event.session.participant_name}. The trained model will predict after the first complete window.${mappingNote}`, 'success');
+      setStatus(`Live session started for ${event.session.participant_name}. EEGRT auto-selected the required electrodes from LSL labels; first prediction follows a complete 4-second window.`, 'success');
     }
     return;
   }
@@ -565,20 +503,6 @@ function drawBands() {
 ui.refreshStreams.addEventListener('click', discoverStreams);
 ui.refreshSessions.addEventListener('click', refreshSessions);
 ui.stream.addEventListener('change', renderStreamInfo);
-ui.saveChannelMapping.addEventListener('click', () => {
-  if (active) { setStatus('Stop the active session before changing its channel map.', 'error'); return; }
-  const stream = selectedStream();
-  if (!stream) { setStatus('Select an LSL stream before mapping its channels.', 'error'); return; }
-  const mapping = currentChannelMap();
-  if (!mapping) {
-    setStatus('Select all 19 EEG electrodes and use a different stream channel for each. No default channel order is assumed.', 'error');
-    return;
-  }
-  localStorage.setItem(channelMapStorageKey(stream), JSON.stringify(mapping));
-  ui.channelMappingStatus.textContent = 'Mapping saved on this computer. It will be used only for this stream name/source and channel count.';
-  ui.channelMappingStatus.classList.add('ready');
-  setStatus('Channel map saved. Confirm every Ch number against the EEGStudio montage before starting inference.', 'success');
-});
 ui.participantId.addEventListener('input', updateStartState);
 ui.participantName.addEventListener('input', updateStartState);
 ui.start.addEventListener('click', startLive);
