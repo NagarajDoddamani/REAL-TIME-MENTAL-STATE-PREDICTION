@@ -125,11 +125,10 @@ def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
             raise ValueError("reference live sampling-rate range is invalid")
         reference_range = [low_rate, high_rate]
     observed_measurable = observed is not None and observed > 0
-    nominal_compatible = (nominal_rate <= 0 or
-                          math.isclose(nominal_rate, expected_rate, rel_tol=relative_tolerance))
     # Measured input-rate variation is handled by timestamp-based resampling in
-    # RollingWindowBuffer. The reference range is diagnostic, not a hard gate.
-    compatible = observed_measurable and not time_reversed and nominal_compatible
+    # RollingWindowBuffer. The nominal rate and reference range are diagnostic,
+    # not hard gates: observed timestamps define the resampling grid.
+    compatible = observed_measurable and not time_reversed
     return {"nominal_rate_hz": float(nominal_rate), "observed_rate_hz": observed,
             "expected_rate_hz": float(expected_rate), "timestamp_count": int(len(ts)),
             "nonfinite_timestamp_count": int(np.count_nonzero(~np.isfinite(ts))),
@@ -138,6 +137,9 @@ def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
             "irregular_or_gap_interval_count": irregular,
             "median_interval_seconds": median_interval,
             "reference_observed_rate_range_hz": reference_range,
+            "nominal_rate_matches_expected": (
+                math.isclose(nominal_rate, expected_rate, rel_tol=relative_tolerance)
+                if nominal_rate > 0 else None),
             "observed_rate_within_reference_range": (
                 low_rate <= observed <= high_rate
                 if reference_range is not None and observed is not None else None),

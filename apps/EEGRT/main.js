@@ -6,6 +6,7 @@ const path = require('node:path');
 const appRoot = __dirname;
 const activeLiveSessions = new Map();
 const diagnosticLogPath = path.join(appRoot, 'data', 'live', 'combined-app', 'logs', 'eeg_rt_runtime.log');
+let diagnosticLogPaths = [diagnosticLogPath];
 let diagnosticWrites = Promise.resolve();
 
 function writeDiagnostic(level, event, details = {}) {
@@ -13,9 +14,16 @@ function writeDiagnostic(level, event, details = {}) {
     time_utc: new Date().toISOString(), level, event, details
   });
   diagnosticWrites = diagnosticWrites
-    .then(() => fs.mkdir(path.dirname(diagnosticLogPath), { recursive: true }))
-    .then(() => fs.appendFile(diagnosticLogPath, `${entry}\n`, 'utf8'))
-    .catch(error => { console.error('Could not write EEGRT diagnostic log:', error); });
+    .then(async () => {
+      const results = await Promise.allSettled(diagnosticLogPaths.map(async logPath => {
+        await fs.mkdir(path.dirname(logPath), { recursive: true });
+        await fs.appendFile(logPath, `${entry}\n`, 'utf8');
+      }));
+      if (results.every(result => result.status === 'rejected')) {
+        console.error('Could not write EEGRT diagnostic logs:', results.map(result => result.reason?.message));
+      }
+    })
+    .catch(error => { console.error('Could not queue EEGRT diagnostic log:', error); });
   return diagnosticWrites;
 }
 
@@ -312,19 +320,36 @@ function createWindow() {
   window.loadFile(path.join(__dirname, 'index.html'));
 }
 
-app.whenReady().then(() => {
-  void writeDiagnostic('INFO', 'electron_app_started', {
+app.whenReady().then(async () => {
+  const userDataLogPath = path.join(app.getPath('userData'), 'logs', 'eeg_rt_runtime.log');
+  diagnosticLogPaths = [...new Set([diagnosticLogPath, userDataLogPath])];
+  await writeDiagnostic('INFO', 'electron_app_started', {
     app_version: app.getVersion(), platform: process.platform,
     electron_version: process.versions.electron, node_version: process.versions.node,
-    diagnostic_log_path: diagnosticLogPath
+    diagnostic_log_paths: diagnosticLogPaths
   });
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+}).catch(async error => {
+  await writeDiagnostic('ERROR', 'electron_startup_failed', {
+    message: error?.message, stack: error?.stack, diagnostic_log_path: diagnosticLogPath
+  });
+  dialog.showErrorBox('EEGRT startup failed', `${error.message}\n\nDiagnostic log: ${diagnosticLogPath}`);
+  app.quit();
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => {
-  for (const { child, stopFile } of activeLiveSessions.values()) {
-    fs.writeFile(stopFile, 'stop\n', 'utf8').catch(() => child.kill());
-  }
+let finalQuitStarted = false;
+app.on('before-quit', event => {
+  if (finalQuitStarted) return;
+  event.preventDefault();
+  finalQuitStarted = true;
+  const stopRequests = [...activeLiveSessions.values()].map(({ child, stopFile }) =>
+    fs.writeFile(stopFile, 'stop\n', 'utf8').catch(() => child.kill()));
+  void Promise.allSettled(stopRequests)
+    .then(() => writeDiagnostic('INFO', 'electron_app_stopping', {
+      active_sessions: activeLiveSessions.size, diagnostic_log_paths: diagnosticLogPaths
+    }))
+    .then(() => diagnosticWrites)
+    .finally(() => app.quit());
 });

@@ -189,7 +189,10 @@ function handleLiveEvent(event) {
   try {
   if (!event) return;
   if (event.type === 'error') {
-    setStatus(event.error || 'Live acquisition failed.', 'error');
+    const logPaths = event.diagnostic_log_paths?.length
+      ? ` Check logs: ${event.diagnostic_log_paths.join(' | ')}`
+      : event.diagnostic_log_path ? ` Check log: ${event.diagnostic_log_path}` : '';
+    setStatus(`${event.error || 'Live acquisition failed.'}${logPaths}`, 'error');
     return;
   }
   if (event.type === 'log') { setStatus(event.message, 'working'); return; }

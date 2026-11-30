@@ -30,10 +30,14 @@ Sessions are written under `data/live/combined-app/`:
 
 For diagnosis of a missing or frozen live percentage, send both the app-wide
 `data/live/combined-app/logs/eeg_rt_runtime.log` and the matching
-`acquisition_<session-id>.log`. The app-wide log records Electron/Python events
-without EEG sample values; the session log records sample progress, validated
-window creation, predictions, and Python exceptions. Session metadata includes
-the matching per-session log path.
+`acquisition_<session-id>.log`, plus `eegrt_python_diagnostics.log`. The app-wide
+log records Electron/Python events without EEG sample values; the persistent
+Python log captures failures before a session log exists; the session log
+records sample progress, resampled window creation, predictions, and Python
+exceptions. Electron and Python logs are also written under the current Windows
+user's application data folder (`%APPDATA%`/`%LOCALAPPDATA%`, in an `EEGRT\logs`
+subfolder) so logging still works if the project directory is read-only. The
+exact resolved paths are included in the startup and session log entries.
 
 In the app-wide log, `python_event_sample_chunk` confirms data reached Electron,
 `python_event_window_ready` and `window_built` confirm a complete sample-count
@@ -114,8 +118,8 @@ the UI and session metadata flag it as provisional. Confirm it against EEGStudio
 export or Mitsar support before treating predictions as valid. If the stream has
 a different channel count, positional inference is blocked.
 Live windows are defined by LSL timestamp duration (4 s, advancing 2 s) and
-linearly interpolated onto the model's uniform 500 Hz grid, so modest input-rate
-variation such as the reported 480–518 Hz does not change the model feature rate.
+linearly interpolated onto the model's uniform 500 Hz grid, so input-rate
+variation does not change the model feature rate.
 The 480–518 Hz interval is recorded as a reference range, not a hard limit.
 Observed rates, time reversals, interruptions, and per-window source rates are
 logged; original timestamps in the raw recording are never changed. This
