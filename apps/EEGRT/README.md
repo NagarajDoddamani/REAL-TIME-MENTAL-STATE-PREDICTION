@@ -39,6 +39,12 @@ user's application data folder (`%APPDATA%`/`%LOCALAPPDATA%`, in an `EEGRT\logs`
 subfolder) so logging still works if the project directory is read-only. The
 exact resolved paths are included in the startup and session log entries.
 
+For a single plain-text log location beside the LSL audit reports, use
+`stream_audit/reports/eeg_rt_server_log.txt` (Python acquisition and prediction)
+and `stream_audit/reports/eeg_rt_electron_log.txt` (Electron/UI delivery). Both
+are append-only `.txt` files. The Python log records pipeline stages; the
+Electron log records whether those events reached the dashboard renderer.
+
 In the app-wide log, `python_event_sample_chunk` confirms data reached Electron,
 `python_event_window_ready` and `window_built` confirm a complete sample-count
 window was formed, and `python_event_prediction` confirms inference returned a score.

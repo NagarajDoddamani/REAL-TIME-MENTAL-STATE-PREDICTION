@@ -43,3 +43,8 @@ environment or install the existing `apps/EEGRT/requirements.txt` there.
 py -3.10 .\apps\EEGRT\stream_audit\lsl_stream_audit.py
 
 py -3.10 .\apps\EEGRT\stream_audit\lsl_stream_audit.py --stream-index 0 --duration 20
+
+
+cd .\apps\EEGRT
+python .\eeg_cli.py discover --resolve-wait 2
+npm start

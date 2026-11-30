@@ -6,13 +6,13 @@ const path = require('node:path');
 const appRoot = __dirname;
 const activeLiveSessions = new Map();
 const diagnosticLogPath = path.join(appRoot, 'data', 'live', 'combined-app', 'logs', 'eeg_rt_runtime.log');
-let diagnosticLogPaths = [diagnosticLogPath];
+const auditReportsDir = path.join(appRoot, 'stream_audit', 'reports');
+const textServerLogPath = path.join(auditReportsDir, 'eeg_rt_electron_log.txt');
+let diagnosticLogPaths = [diagnosticLogPath, textServerLogPath];
 let diagnosticWrites = Promise.resolve();
 
 function writeDiagnostic(level, event, details = {}) {
-  const entry = JSON.stringify({
-    time_utc: new Date().toISOString(), level, event, details
-  });
+  const entry = `${new Date().toISOString()} ${level} ${event} ${JSON.stringify(details)}`;
   diagnosticWrites = diagnosticWrites
     .then(async () => {
       const results = await Promise.allSettled(diagnosticLogPaths.map(async logPath => {
@@ -322,7 +322,7 @@ function createWindow() {
 
 app.whenReady().then(async () => {
   const userDataLogPath = path.join(app.getPath('userData'), 'logs', 'eeg_rt_runtime.log');
-  diagnosticLogPaths = [...new Set([diagnosticLogPath, userDataLogPath])];
+  diagnosticLogPaths = [...new Set([diagnosticLogPath, textServerLogPath, userDataLogPath])];
   await writeDiagnostic('INFO', 'electron_app_started', {
     app_version: app.getVersion(), platform: process.platform,
     electron_version: process.versions.electron, node_version: process.versions.node,

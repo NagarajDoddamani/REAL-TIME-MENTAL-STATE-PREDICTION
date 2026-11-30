@@ -197,7 +197,8 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     session_id = str(uuid.uuid4())
     recorder = LocalRecording(args.output, session_id, channel_labels)
     log_path = args.output / "logs" / f"acquisition_{session_id}.log"
-    persistent_python_log_path = ROOT / "data" / "live" / "combined-app" / "logs" / "eegrt_python_diagnostics.log"
+    persistent_python_log_path = ROOT / "stream_audit" / "reports" / "eeg_rt_server_log.txt"
+    legacy_python_log_path = ROOT / "data" / "live" / "combined-app" / "logs" / "eegrt_python_diagnostics.log"
     user_python_log_path = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "EEGRT" / "logs" / "eegrt_python_diagnostics.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     session_logger = logging.getLogger(f"eeg_acquisition.{session_id}")
@@ -215,7 +216,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         inference_block_reason or "none", channel_mapping_method or "none",
         window_samples if model else 0, step_samples if model else 0)
     session_logger.info("persistent_python_diagnostic_logs=%s",
-                        [persistent_python_log_path, user_python_log_path])
+                        [persistent_python_log_path, legacy_python_log_path, user_python_log_path])
     session_logger.info("stream_channel_labels_raw=%s mapped_channel_indices=%s",
                         raw_channel_labels, model_indices if model else "not mapped")
     if inference_enabled and channel_mapping_method == "provisional_eegstudio_layout_indices":
@@ -267,7 +268,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "nominal_sampling_rate_hz": meta.nominal_srate,
         "started_at_utc": start_wall, "device": session_record["properties"]["device"],
         "diagnostic_log_path": str(log_path),
-        "persistent_diagnostic_log_paths": [str(persistent_python_log_path), str(user_python_log_path)]},
+        "persistent_diagnostic_log_paths": [str(persistent_python_log_path), str(legacy_python_log_path), str(user_python_log_path)]},
         inference_enabled=inference_enabled, inference_block_reason=inference_block_reason,
         channel_mapping_method=channel_mapping_method,
         model={"algorithm": model.metadata.get("model_algorithm"),
@@ -285,7 +286,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "window_resampling": f"linear interpolation using LSL timestamps onto the trained model's uniform {expected or 'unknown'} Hz grid",
         "channel_format": meta.channel_format, "recording_start_utc": start_wall,
         "log_path": str(log_path),
-        "persistent_diagnostic_log_paths": [str(persistent_python_log_path), str(user_python_log_path)],
+        "persistent_diagnostic_log_paths": [str(persistent_python_log_path), str(legacy_python_log_path), str(user_python_log_path)],
         "signal_units": "unknown", "data_type": "preserved values as received; LSL channel format above",
         "device_context": ({"source": "synthetic test publisher", "hardware_test": False}
             if meta.source_id.startswith("SIMULATED_") else
@@ -578,12 +579,13 @@ def main(argv: list[str] | None = None) -> int:
         cmd.add_argument("--allow-unmapped", action="store_true",
                          help="continue raw local acquisition but disable inference when model input validation fails")
     args = parser.parse_args(argv)
-    diagnostic_log_path = ROOT / "data" / "live" / "combined-app" / "logs" / "eegrt_python_diagnostics.log"
+    diagnostic_log_path = ROOT / "stream_audit" / "reports" / "eeg_rt_server_log.txt"
+    legacy_log_path = ROOT / "data" / "live" / "combined-app" / "logs" / "eegrt_python_diagnostics.log"
     user_log_path = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "EEGRT" / "logs" / "eegrt_python_diagnostics.log"
     try:
         log_handlers: list[logging.Handler] = [logging.StreamHandler()]
         writable_logs: list[str] = []
-        for candidate in (diagnostic_log_path, user_log_path):
+        for candidate in (diagnostic_log_path, legacy_log_path, user_log_path):
             try:
                 candidate.parent.mkdir(parents=True, exist_ok=True)
                 log_handlers.append(logging.FileHandler(candidate, encoding="utf-8"))
@@ -604,6 +606,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "discover":
             streams = resolve_streams(args.resolve_wait)
+            logging.info("stream_discovery_completed stream_count=%d", len(streams))
+            for stream_index, stream_info in enumerate(streams):
+                stream_meta = extract_stream_metadata(stream_info)
+                logging.info(
+                    "discovered_stream index=%d name=%s type=%s source_id=%s uid=%s channels=%d nominal_rate_hz=%s labels=%s",
+                    stream_index, stream_meta.name, stream_meta.stream_type,
+                    stream_meta.source_id, stream_meta.stream_id,
+                    stream_meta.channel_count, stream_meta.nominal_srate,
+                    stream_meta.channel_labels,
+                )
             if args.json:
                 model_config = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
                 print(json.dumps({"ok": True,
@@ -628,7 +640,7 @@ def main(argv: list[str] | None = None) -> int:
         logging.exception("command_failed command=%s", args.command)
         if getattr(args, "json_events", False):
             print(json.dumps({"type": "error", "error": str(exc),
-                              "diagnostic_log_paths": [str(diagnostic_log_path), str(user_log_path)]},
+                              "diagnostic_log_paths": [str(diagnostic_log_path), str(legacy_log_path), str(user_log_path)]},
                              separators=(",", ":")), flush=True)
             return 2
         parser.exit(2, f"Acquisition stopped: {exc}\n")
