@@ -36,8 +36,10 @@ window creation, predictions, and Python exceptions. Session metadata includes
 the matching per-session log path.
 
 In the app-wide log, `python_event_sample_chunk` confirms data reached Electron,
-`complete_window` in the session log confirms window generation, and
-`python_event_prediction` confirms inference returned a score. If a prediction
+`python_event_window_ready` and `window_built` confirm a complete sample-count
+window was formed, and `python_event_prediction` confirms inference returned a score.
+If the window is built but timestamps fail validation, the log records
+`python_event_inference_blocked` and the exact nominal/observed rates. If a prediction
 event exists but `prediction_rendered` does not, inspect the renderer error entries.
 
 The Session Reports view reads these local files. It does not depend on a
@@ -111,11 +113,15 @@ the four auxiliary positions. The mapping has not been independently verified;
 the UI and session metadata flag it as provisional. Confirm it against EEGStudio's
 export or Mitsar support before treating predictions as valid. If the stream has
 a different channel count, positional inference is blocked.
-Rate estimation uses total received samples divided by their timestamp span,
-while each model window contains exactly 2,000 ordered samples and its
-timestamp span is validated. Original timestamps are never changed. Signal
-units and whether EEGStudio's configured filters affect the LSL signal remain
-unverified.
+Live windows are defined by LSL timestamp duration (4 s, advancing 2 s) and
+linearly interpolated onto the model's uniform 500 Hz grid, so modest input-rate
+variation such as the reported 480–518 Hz does not change the model feature rate.
+The 480–518 Hz interval is recorded as a reference range, not a hard limit.
+Observed rates, time reversals, interruptions, and per-window source rates are
+logged; original timestamps in the raw recording are never changed. This
+resampling assumes LSL timestamps track acquisition time; verify that with
+Mitsar before treating predictions as validated. Signal units and whether
+EEGStudio's configured filters affect the LSL signal remain unverified.
 Predictions estimate experimental conditions and are not clinical diagnoses.
 
 EEGRT uses the balanced XGBoost model bundled as `xgboost_stress_model.pkl`;

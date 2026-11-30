@@ -225,6 +225,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     previous_chunk_last: float | None = None
     last_progress_log_count = 0
     window_count = 0
+    built_window_count = 0
     prediction_history: list[dict[str, Any]] = []
     session_record = {"session_id": session_id, "stream_name": meta.name, "stream_type": meta.stream_type,
         "source_id": meta.source_id, "properties": {"started_at_utc": start_wall,
@@ -233,6 +234,9 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "channel_count": meta.channel_count, "channel_labels": channel_labels,
         "channel_labels_raw": raw_channel_labels,
         "nominal_sampling_rate_hz": meta.nominal_srate, "channel_format": meta.channel_format,
+        "model_sampling_rate_hz": expected,
+        "live_input_rate_reference_range_hz": config.get("live_input_rate_range_hz"),
+        "window_resampling": f"linear interpolation using LSL timestamps onto the trained model's uniform {expected or 'unknown'} Hz grid",
         "model_algorithm": model.metadata.get("model_algorithm") if model else None,
         "model_validation_accuracy": model.metadata.get("selected_model_cv_metrics", {}).get("accuracy") if model else None,
         "model_validation_macro_f1": model.metadata.get("selected_model_cv_metrics", {}).get("f1_macro") if model else None,
@@ -267,6 +271,9 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         **participant_properties,
         "channel_labels_in_stream_order": channel_labels, "channel_labels_raw": raw_channel_labels,
         "nominal_sampling_rate_hz": meta.nominal_srate,
+        "model_sampling_rate_hz": expected,
+        "live_input_rate_reference_range_hz": config.get("live_input_rate_range_hz"),
+        "window_resampling": f"linear interpolation using LSL timestamps onto the trained model's uniform {expected or 'unknown'} Hz grid",
         "channel_format": meta.channel_format, "recording_start_utc": start_wall,
         "log_path": str(log_path),
         "signal_units": "unknown", "data_type": "preserved values as received; LSL channel format above",
@@ -286,7 +293,11 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     if not json_events:
         print(f"Connected to {meta.name!r}; recording to {recorder.csv_path}. Ctrl+C to stop safely.")
     else:
-        _emit_json(True, "status", message="Connected to EEG stream; live inference is running.")
+        _emit_json(True, "status", message=(
+            "Connected to EEG stream; live inference is running."
+            if inference_enabled else
+            f"Connected; recording only. Inference is disabled: {inference_block_reason}"
+        ))
     session_logger.info("Connected to stream=%s source_id=%s channels=%d nominal_rate=%s",
                         meta.name, meta.source_id, meta.channel_count, meta.nominal_srate)
     if model and not json_events:
@@ -361,13 +372,33 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                     "inference_block_reason": inference_block_reason})
                 _emit_json(json_events, "inference_blocked", reason=inference_block_reason)
                 continue
-            for signal_window, t0, t1, start_sample in windows:
-                rate_result = estimate_rate(timestamp_history, meta.nominal_srate, expected, args.rate_tolerance)
+            for signal_window, t0, t1, start_sample, input_window_rate_hz in windows:
+                reference_rate_range = config.get("live_input_rate_range_hz")
+                rate_result = estimate_rate(timestamp_history, meta.nominal_srate, expected,
+                                            args.rate_tolerance, reference_rate_range)
+                built_window_count += 1
+                window_diagnostic = {
+                    "window_index": built_window_count,
+                    "start_sample": start_sample,
+                    "sample_count": len(signal_window),
+                    "step_samples": step_samples,
+                    "timestamp_start": t0,
+                    "timestamp_end": t1,
+                    "input_window_rate_hz": input_window_rate_hz,
+                    "nominal_rate_hz": meta.nominal_srate,
+                    "observed_rate_hz": rate_result.get("observed_rate_hz"),
+                    "expected_rate_hz": expected,
+                    "reference_rate_range_hz": reference_rate_range,
+                    "resampled_to_rate_hz": expected,
+                    "rate_compatible": rate_result["compatible"],
+                }
+                session_logger.info("window_built_resampled %s", json.dumps(window_diagnostic, sort_keys=True))
+                _emit_json(json_events, "window_ready", **window_diagnostic)
                 if not rate_result["compatible"]:
                     if not getattr(args, "allow_unmapped", False):
                         raise RuntimeError(f"timestamp-derived rate is not compatible with model: {rate_result}")
                     inference_enabled = False
-                    inference_block_reason = f"Timestamp-derived sampling rate is incompatible with the trained model: {rate_result}"
+                    inference_block_reason = f"A complete resampled window was built, but stream timing validation failed: {rate_result}"
                     session_logger.error("inference_blocked due to timestamp-derived rate: %s", rate_result)
                     session_record["properties"].update({"prediction_enabled": False,
                         "inference_block_reason": inference_block_reason})
@@ -375,13 +406,15 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                     break
                 window_count += 1
                 session_logger.info(
-                    "complete_window index=%d start_sample=%d window_samples=%d timestamp_start=%s "
-                    "timestamp_end=%s observed_rate_hz=%s",
-                    window_count, start_sample, len(signal_window), t0, t1,
+                    "complete_window index=%d start_sample=%d model_samples=%d input_window_rate_hz=%s "
+                    "resampled_rate_hz=%s timestamp_start=%s timestamp_end=%s observed_rate_hz=%s",
+                    window_count, start_sample, len(signal_window), input_window_rate_hz, expected, t0, t1,
                     rate_result.get("observed_rate_hz"))
                 result = model.predict_window(signal_window, t0, t1, window_count)
                 result["window_start_sample"] = start_sample
-                result["elapsed_seconds"] = (start_sample + window_samples) / expected
+                result["input_window_rate_hz"] = input_window_rate_hz
+                result["resampled_to_rate_hz"] = expected
+                result["elapsed_seconds"] = max(0.0, t0 - first_timestamp) if first_timestamp is not None else 0.0
                 recorder.write_prediction(result)
                 prediction_history.append(result)
                 if json_events:
@@ -405,8 +438,18 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         raise
     finally:
         end_wall = datetime.now(timezone.utc).isoformat()
-        session_logger.info("Stopping session; samples=%d windows=%d", recorder.sample_count, window_count)
-        rate_result = estimate_rate(timestamp_history, meta.nominal_srate, expected or 0.0, args.rate_tolerance)
+        if inference_enabled and built_window_count == 0 and recorder.sample_count < window_samples:
+            inference_block_reason = (
+                f"Stopped before a complete {window_samples}-sample window was available; "
+                f"received {recorder.sample_count} samples."
+            )
+            inference_enabled = False
+            session_logger.warning("no_complete_window samples=%d required_samples=%d",
+                                  recorder.sample_count, window_samples)
+        session_logger.info("Stopping session; samples=%d windows_predicted=%d windows_built=%d",
+                            recorder.sample_count, window_count, built_window_count)
+        rate_result = estimate_rate(timestamp_history, meta.nominal_srate, expected or 0.0,
+                                    args.rate_tolerance, config.get("live_input_rate_range_hz"))
         stress_scores = [float(row["stress_probability"]) for row in prediction_history
                          if row.get("stress_probability") is not None]
         stress_windows = sum(row.get("predicted_condition") == "stress" for row in prediction_history)
@@ -422,6 +465,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
             "empty_chunk_count": empty_chunk_count, "detected_chunk_interruption_count": interruption_count,
             "event_sample_count": recorder.event_count,
             "sampling_rate_validation": rate_result, "window_count": window_count,
+            "windows_built_count": built_window_count,
             "model_algorithm": model.metadata.get("model_algorithm") if model else None,
             "prediction_enabled": inference_enabled,
             "inference_block_reason": inference_block_reason,
@@ -433,6 +477,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
             "predictions_csv_path": str(recorder.predictions_path),
             "participant": participant_properties,
             "summary": {"sample_count": recorder.sample_count, "window_count": window_count,
+                "windows_built_count": built_window_count,
                 "recording_duration_seconds": (last_timestamp - first_timestamp) if first_timestamp is not None and last_timestamp is not None else 0,
                 "observed_sampling_rate_hz": rate_result["observed_rate_hz"],
                 "stress_window_count": int(stress_windows), "baseline_window_count": int(baseline_windows),
@@ -448,12 +493,14 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
             logging.exception("Error while closing LSL inlet")
         final_metadata["recording_end_utc"] = end_wall
         final_metadata["summary"] = {"sample_count": recorder.sample_count, "window_count": window_count,
+            "windows_built_count": built_window_count,
             "recording_duration_seconds": (last_timestamp - first_timestamp) if first_timestamp is not None and last_timestamp is not None else 0,
             "observed_sampling_rate_hz": rate_result["observed_rate_hz"],
             "stress_window_count": int(stress_windows), "baseline_window_count": int(baseline_windows),
             "average_stress_score": average_stress_score, "majority_window_condition": majority_condition}
         recorder.write_metadata(final_metadata)
         summary = {"sample_count": recorder.sample_count, "window_count": window_count,
+            "windows_built_count": built_window_count,
             "duration_seconds": (last_timestamp - first_timestamp) if first_timestamp is not None and last_timestamp is not None else 0,
             "observed_sampling_rate_hz": rate_result["observed_rate_hz"],
             "stress_window_count": int(stress_windows), "baseline_window_count": int(baseline_windows),

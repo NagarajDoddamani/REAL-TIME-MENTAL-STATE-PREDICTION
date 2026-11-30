@@ -105,7 +105,8 @@ def map_eeg_channels_by_configured_indices(mapping: dict[str, Any], expected: li
 
 
 def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
-                  expected_rate: float, relative_tolerance: float = 0.02) -> dict[str, Any]:
+                  expected_rate: float, relative_tolerance: float = 0.02,
+                  reference_rate_range_hz: tuple[float, float] | list[float] | None = None) -> dict[str, Any]:
     ts = np.asarray(list(timestamps), dtype=float)
     finite = ts[np.isfinite(ts)]
     intervals = np.diff(finite)
@@ -117,33 +118,53 @@ def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
     median_interval = float(np.median(positive)) if len(positive) else None
     irregular = int(np.count_nonzero((intervals <= 0) | (intervals > 1.5 * median_interval))) if median_interval else 0
     time_reversed = bool(np.any(intervals < 0))
-    compatible = (observed is not None and not time_reversed
-                 and math.isclose(observed, expected_rate, rel_tol=relative_tolerance)
-                 and (nominal_rate <= 0 or math.isclose(nominal_rate, expected_rate, rel_tol=relative_tolerance)))
+    reference_range = None
+    if reference_rate_range_hz is not None:
+        low_rate, high_rate = map(float, reference_rate_range_hz)
+        if low_rate <= 0 or high_rate < low_rate:
+            raise ValueError("reference live sampling-rate range is invalid")
+        reference_range = [low_rate, high_rate]
+    observed_measurable = observed is not None and observed > 0
+    nominal_compatible = (nominal_rate <= 0 or
+                          math.isclose(nominal_rate, expected_rate, rel_tol=relative_tolerance))
+    # Measured input-rate variation is handled by timestamp-based resampling in
+    # RollingWindowBuffer. The reference range is diagnostic, not a hard gate.
+    compatible = observed_measurable and not time_reversed and nominal_compatible
     return {"nominal_rate_hz": float(nominal_rate), "observed_rate_hz": observed,
             "expected_rate_hz": float(expected_rate), "timestamp_count": int(len(ts)),
             "nonfinite_timestamp_count": int(np.count_nonzero(~np.isfinite(ts))),
             "nonpositive_interval_count": int(np.count_nonzero(intervals <= 0)),
             "time_reversed": time_reversed,
             "irregular_or_gap_interval_count": irregular,
-            "median_interval_seconds": median_interval, "compatible": bool(compatible)}
+            "median_interval_seconds": median_interval,
+            "reference_observed_rate_range_hz": reference_range,
+            "observed_rate_within_reference_range": (
+                low_rate <= observed <= high_rate
+                if reference_range is not None and observed is not None else None),
+            "resampled_to_rate_hz": float(expected_rate),
+            "compatible": bool(compatible)}
 
 
 class RollingWindowBuffer:
-    """Emit complete ordered windows at fixed sample steps, preserving endpoints."""
+    """Build time-based windows and interpolate them to the trained sample rate."""
     def __init__(self, channel_count: int, window_samples: int = 2000, step_samples: int = 1000,
                  expected_rate_hz: float | None = None, rate_tolerance: float = 0.02):
         if min(channel_count, window_samples, step_samples) < 1 or step_samples > window_samples:
             raise ValueError("invalid rolling-buffer dimensions")
+        if expected_rate_hz is None or expected_rate_hz <= 0:
+            raise ValueError("a positive trained-model sampling rate is required for window resampling")
         self.channel_count, self.window_samples, self.step_samples = channel_count, window_samples, step_samples
         self.expected_rate_hz, self.rate_tolerance = expected_rate_hz, rate_tolerance
+        self.window_duration_seconds = window_samples / expected_rate_hz
+        self.step_duration_seconds = step_samples / expected_rate_hz
         self.samples: deque[np.ndarray] = deque()
         self.timestamps: deque[float] = deque()
-        self.next_window_start = 0
+        self.next_window_start_time: float | None = None
         self.total_samples = 0
         self.buffer_start = 0
+        self.last_timestamp: float | None = None
 
-    def push(self, samples: Iterable[Iterable[float]], timestamps: Iterable[float]) -> list[tuple[np.ndarray, float, float, int]]:
+    def push(self, samples: Iterable[Iterable[float]], timestamps: Iterable[float]) -> list[tuple[np.ndarray, float, float, int, float | None]]:
         values = np.asarray(list(samples), dtype=np.float64)
         times = np.asarray(list(timestamps), dtype=np.float64)
         if values.size == 0:
@@ -152,32 +173,45 @@ class RollingWindowBuffer:
             raise ValueError("sample chunk shape or timestamp count does not match stream metadata")
         if not np.isfinite(values).all() or not np.isfinite(times).all():
             raise ValueError("samples and timestamps must be finite")
-        out = []
+        if np.any(np.diff(times) <= 0) or (self.last_timestamp is not None and times[0] <= self.last_timestamp):
+            raise ValueError("LSL sample timestamps are not strictly increasing")
+        out: list[tuple[np.ndarray, float, float, int, float | None]] = []
         for row, stamp in zip(values, times):
             self.samples.append(row.copy()); self.timestamps.append(float(stamp)); self.total_samples += 1
-            while self.next_window_start + self.window_samples <= self.total_samples:
-                start_in_buffer = self.next_window_start - self.buffer_start
-                rows = list(self.samples)
-                stamps = list(self.timestamps)
-                end = start_in_buffer + self.window_samples
-                window_times = np.asarray(stamps[start_in_buffer:end], dtype=float)
-                intervals = np.diff(window_times)
-                if np.any(intervals < 0):
-                    raise ValueError("LSL timestamps move backwards inside EEG window")
-                if np.any(intervals > 1.0):
+            self.last_timestamp = float(stamp)
+            if self.next_window_start_time is None:
+                self.next_window_start_time = float(stamp)
+            while stamp >= self.next_window_start_time + self.window_duration_seconds:
+                all_times = np.asarray(self.timestamps, dtype=np.float64)
+                all_values = np.asarray(self.samples, dtype=np.float64)
+                start_time = self.next_window_start_time
+                end_time = start_time + self.window_duration_seconds
+                target_times = start_time + np.arange(self.window_samples, dtype=np.float64) / self.expected_rate_hz
+                left = max(0, int(np.searchsorted(all_times, target_times[0], side="right")) - 1)
+                right = min(len(all_times), int(np.searchsorted(all_times, target_times[-1], side="left")) + 1)
+                source_times = all_times[left:right]
+                source_values = all_values[left:right]
+                if len(source_times) < 2 or source_times[0] > target_times[0] or source_times[-1] < target_times[-1]:
+                    raise ValueError("not enough timestamp coverage to resample a complete EEG window")
+                source_intervals = np.diff(source_times)
+                if np.any(source_intervals <= 0):
+                    raise ValueError("LSL sample timestamps are not strictly increasing inside EEG window")
+                if np.any(source_intervals > 1.0):
                     raise ValueError("LSL timestamp interruption over 1 second inside EEG window")
-                elapsed = float(window_times[-1] - window_times[0])
-                if elapsed <= 0:
-                    raise ValueError("EEG window timestamps do not span a measurable duration")
-                observed_rate = (len(window_times) - 1) / elapsed
-                if self.expected_rate_hz and not math.isclose(observed_rate,
-                        self.expected_rate_hz, rel_tol=self.rate_tolerance):
-                    raise ValueError(f"timestamp-span rate {observed_rate:.3f} Hz is incompatible with trained-model rate")
-                out.append((np.asarray(rows[start_in_buffer:end]), stamps[start_in_buffer], stamps[end - 1], self.next_window_start))
-                self.next_window_start += self.step_samples
-            # Drop only samples that cannot belong to the next window.
-            while self.samples and self.buffer_start < self.next_window_start:
-                self.samples.popleft(); self.timestamps.popleft(); self.buffer_start += 1
+                in_window = (source_times >= start_time) & (source_times < end_time)
+                selected_times = source_times[in_window]
+                input_rate = ((len(selected_times) - 1) / (selected_times[-1] - selected_times[0])
+                              if len(selected_times) > 1 and selected_times[-1] > selected_times[0] else None)
+                resampled = np.column_stack([
+                    np.interp(target_times, source_times, source_values[:, channel_index])
+                    for channel_index in range(self.channel_count)
+                ])
+                first_index = self.buffer_start + int(np.searchsorted(all_times, start_time, side="left"))
+                out.append((resampled, float(target_times[0]), float(target_times[-1]), first_index, input_rate))
+                self.next_window_start_time += self.step_duration_seconds
+                # Retain one sample before the next window start for interpolation.
+                while len(self.timestamps) > 2 and self.timestamps[1] < self.next_window_start_time:
+                    self.samples.popleft(); self.timestamps.popleft(); self.buffer_start += 1
         return out
 
 

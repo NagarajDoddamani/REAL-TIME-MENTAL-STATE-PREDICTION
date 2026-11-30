@@ -24,6 +24,7 @@ let listings = false;
 let samples = [];
 let labels = [];
 let predictions = [];
+let builtWindowCount = 0;
 let activeSession = null;
 let activeModel = null;
 let finalReport = null;
@@ -118,7 +119,7 @@ async function discoverStreams() {
 }
 
 function resetDisplay() {
-  samples = []; labels = []; predictions = []; finalReport = null;
+  samples = []; labels = []; predictions = []; builtWindowCount = 0; finalReport = null;
   document.getElementById('sampleMetric').textContent = '0';
   document.getElementById('sampleSub').textContent = 'Waiting for session';
   document.getElementById('rateMetric').innerHTML = '-- <em>Hz</em>';
@@ -222,6 +223,25 @@ function handleLiveEvent(event) {
     setStatus(event.message, 'error');
     return;
   }
+  if (event.type === 'window_ready') {
+    builtWindowCount = Math.max(builtWindowCount, Number(event.window_index) || 0);
+    document.getElementById('windowMetric').textContent = String(builtWindowCount);
+    const inputRate = Number.isFinite(Number(event.input_window_rate_hz))
+      ? `${Number(event.input_window_rate_hz).toFixed(1)} Hz input resampled to ${Number(event.resampled_to_rate_hz).toFixed(0)} Hz`
+      : `resampled to ${Number(event.resampled_to_rate_hz).toFixed(0)} Hz`;
+    setStatus(`Window ${event.window_index} built (${event.sample_count} model samples; ${inputRate}).`, 'working');
+    logUiDiagnostic('INFO', 'window_ready_rendered', {
+      window_index: event.window_index,
+      start_sample: event.start_sample,
+      sample_count: event.sample_count,
+      nominal_rate_hz: event.nominal_rate_hz,
+      observed_rate_hz: event.observed_rate_hz,
+      input_window_rate_hz: event.input_window_rate_hz,
+      resampled_to_rate_hz: event.resampled_to_rate_hz,
+      rate_compatible: event.rate_compatible
+    });
+    return;
+  }
   if (event.type === 'sample_chunk') {
     if (activeSession && activeSession.first_timestamp == null && event.timestamps?.length) activeSession.first_timestamp = event.timestamps[0];
     samples.push(...event.samples);
@@ -272,7 +292,7 @@ function handleLiveEvent(event) {
     document.getElementById('archiveStatus').textContent = 'Local archive'; setDot('archiveDot', 'online');
     setStatus(event.summary?.window_count
       ? `Session saved locally. ${event.summary.window_count} prediction windows; report is ready to download.`
-      : `Session saved locally. No predictions were produced.${event.inference_block_reason ? ` ${event.inference_block_reason}` : ''}`,
+      : `Session saved locally. ${event.summary?.windows_built_count || 0} windows built; no predictions were produced.${event.inference_block_reason ? ` ${event.inference_block_reason}` : ''}`,
       event.summary?.window_count ? 'success' : '');
     refreshSessions();
   }

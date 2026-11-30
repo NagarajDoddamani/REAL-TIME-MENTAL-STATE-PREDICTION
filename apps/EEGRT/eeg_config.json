@@ -33,6 +33,8 @@
   },
   "sampling_frequency_hz": 500,
   "sampling_frequency_verified": true,
+  "live_input_rate_range_hz": [480.0, 518.0],
+  "live_input_rate_range_status": "user-reported exploratory range; live-device sampling rate not independently verified",
   "signal_units": null,
   "window_duration_seconds": 4.0,
   "window_overlap_fraction": 0.5,
