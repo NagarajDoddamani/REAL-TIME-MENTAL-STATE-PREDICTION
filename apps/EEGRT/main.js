@@ -5,6 +5,30 @@ const path = require('node:path');
 
 const appRoot = __dirname;
 const activeLiveSessions = new Map();
+const diagnosticLogPath = path.join(appRoot, 'data', 'live', 'combined-app', 'logs', 'eeg_rt_runtime.log');
+let diagnosticWrites = Promise.resolve();
+
+function writeDiagnostic(level, event, details = {}) {
+  const entry = JSON.stringify({
+    time_utc: new Date().toISOString(), level, event, details
+  });
+  diagnosticWrites = diagnosticWrites
+    .then(() => fs.mkdir(path.dirname(diagnosticLogPath), { recursive: true }))
+    .then(() => fs.appendFile(diagnosticLogPath, `${entry}\n`, 'utf8'))
+    .catch(error => { console.error('Could not write EEGRT diagnostic log:', error); });
+  return diagnosticWrites;
+}
+
+process.on('uncaughtExceptionMonitor', error => {
+  void writeDiagnostic('ERROR', 'electron_uncaught_exception', {
+    message: error?.message, stack: error?.stack
+  });
+});
+process.on('unhandledRejection', reason => {
+  void writeDiagnostic('ERROR', 'electron_unhandled_rejection', {
+    message: reason?.message || String(reason), stack: reason?.stack
+  });
+});
 
 function pythonExecutable() {
   if (process.env.EEG_PYTHON) return process.env.EEG_PYTHON;
@@ -73,20 +97,54 @@ ipcMain.handle('session:report', async (_event, sessionId) => {
   return runService(['session-report', '--session-id', sessionId]);
 });
 
+ipcMain.handle('diagnostic:write', async (_event, payload) => {
+  const safe = payload && typeof payload === 'object' ? payload : {};
+  const event = String(safe.event || 'renderer_diagnostic').slice(0, 120);
+  const level = String(safe.level || 'INFO').slice(0, 12);
+  const details = safe.details && typeof safe.details === 'object' ? safe.details : {};
+  await writeDiagnostic(level, event, details);
+  return { written: true };
+});
+
 ipcMain.handle('live:start', async (event, details) => {
   const participantId = String(details?.participantId || '').trim();
   const participantName = String(details?.participantName || '').trim();
   const streamUid = String(details?.streamUid || '').trim();
-  if (!participantId || participantId.length > 100) throw new Error('Enter a participant ID (up to 100 characters).');
-  if (!participantName || participantName.length > 160) throw new Error('Enter the participant full name (up to 160 characters).');
-  if (!streamUid || streamUid.length > 512) throw new Error('Select an available EEGStudio LSL stream.');
+  if (!participantId || participantId.length > 100) {
+    void writeDiagnostic('WARN', 'live_start_rejected', { reason: 'invalid participant ID' });
+    throw new Error('Enter a participant ID (up to 100 characters).');
+  }
+  if (!participantName || participantName.length > 160) {
+    void writeDiagnostic('WARN', 'live_start_rejected', { reason: 'invalid participant name' });
+    throw new Error('Enter the participant full name (up to 160 characters).');
+  }
+  if (!streamUid || streamUid.length > 512) {
+    void writeDiagnostic('WARN', 'live_start_rejected', { reason: 'no LSL stream selected' });
+    throw new Error('Select an available EEGStudio LSL stream.');
+  }
   const owner = event.sender.id;
-  if (activeLiveSessions.has(owner)) throw new Error('A live EEG session is already active.');
+  if (activeLiveSessions.has(owner)) {
+    void writeDiagnostic('WARN', 'live_start_rejected', { reason: 'session already active' });
+    throw new Error('A live EEG session is already active.');
+  }
+  let executable;
+  try {
+    executable = pythonExecutable();
+    await writeDiagnostic('INFO', 'live_start_requested', {
+      python_executable: executable, stream_uid: streamUid,
+      participant_id_present: Boolean(participantId), participant_name_present: Boolean(participantName)
+    });
+  } catch (error) {
+    await writeDiagnostic('ERROR', 'python_runtime_selection_failed', {
+      message: error.message, stack: error.stack
+    });
+    throw error;
+  }
   const controlDir = path.join(appRoot, 'data', 'live', 'control');
   await fs.mkdir(controlDir, { recursive: true });
   const stopFile = path.join(controlDir, `stop_${Date.now()}_${Math.random().toString(16).slice(2)}.flag`);
   try { await fs.unlink(stopFile); } catch { /* unique filename */ }
-  const child = spawn(pythonExecutable(), [path.join(appRoot, 'eeg_cli.py'), 'live',
+  const child = spawn(executable, [path.join(appRoot, 'eeg_cli.py'), 'live',
     '--stream-uid', streamUid,
     '--participant-id', participantId,
     '--participant-name', participantName,
@@ -113,14 +171,39 @@ ipcMain.handle('live:start', async (event, details) => {
       try {
         const payload = JSON.parse(line);
         if (payload.type === 'error' && payload.error) reportedError = payload.error;
+        const diagnostic = { ...payload };
+        if (diagnostic.session) diagnostic.session = { ...diagnostic.session };
+        if (diagnostic.type === 'sample_chunk') {
+          diagnostic.samples = undefined;
+          diagnostic.timestamps = undefined;
+        }
+        if (diagnostic.session) {
+          diagnostic.session.participant_id = undefined;
+          diagnostic.session.participant_name = undefined;
+        }
+        if (diagnostic.type === 'session_stopped') {
+          diagnostic.predictions = undefined;
+        }
+        void writeDiagnostic(payload.type === 'error' || payload.type === 'inference_blocked' ? 'ERROR' : 'INFO',
+          `python_event_${payload.type || 'unknown'}`, diagnostic);
         sendLiveEvent('live:event', payload);
+      } catch (error) {
+        void writeDiagnostic('WARN', 'python_stdout_non_json', { line, parse_error: error.message });
       }
-      catch { /* Suppress unstructured liblsl/sklearn diagnostics; actionable errors use JSON events. */ }
     }
   });
   let stderr = '';
-  child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-  child.on('error', error => sendLiveEvent('live:event', { type: 'error', error: error.message }));
+  child.stderr.setEncoding('utf8').on('data', chunk => {
+    stderr += chunk;
+    const level = /error|exception|traceback|fatal/i.test(chunk) ? 'ERROR'
+      : /warn/i.test(chunk) ? 'WARN' : 'INFO';
+    void writeDiagnostic(level,
+      'python_stderr', { text: chunk.trimEnd() });
+  });
+  child.on('error', error => {
+    void writeDiagnostic('ERROR', 'python_process_spawn_error', { message: error.message, stack: error.stack });
+    sendLiveEvent('live:event', { type: 'error', error: error.message });
+  });
   child.on('close', async code => {
     if (stdoutBuffer.trim()) {
       try {
@@ -139,6 +222,13 @@ ipcMain.handle('live:start', async (event, details) => {
       exitCode: code,
       detail: code === 0 ? '' : (reportedError || conciseStderr || `Acquisition process exited with code ${code}.`)
     });
+    await writeDiagnostic(code === 0 ? 'INFO' : 'ERROR', 'python_process_closed', {
+      exit_code: code, reported_error: reportedError || null,
+      stderr_tail: stderr.split(/\r?\n/).filter(Boolean).slice(-20)
+    });
+  });
+  event.sender.once('render-process-gone', (_event, info) => {
+    void writeDiagnostic('ERROR', 'renderer_process_gone', info || {});
   });
   event.sender.once('destroyed', async () => {
     if (activeLiveSessions.get(owner)?.child === child) {
@@ -151,6 +241,7 @@ ipcMain.handle('live:start', async (event, details) => {
 ipcMain.handle('live:stop', async event => {
   const active = activeLiveSessions.get(event.sender.id);
   if (!active) return { stopped: false };
+  void writeDiagnostic('INFO', 'live_stop_requested', { owner_web_contents_id: event.sender.id });
   await fs.writeFile(active.stopFile, 'stop\n', 'utf8');
   return { stopped: true };
 });
@@ -222,6 +313,11 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  void writeDiagnostic('INFO', 'electron_app_started', {
+    app_version: app.getVersion(), platform: process.platform,
+    electron_version: process.versions.electron, node_version: process.versions.node,
+    diagnostic_log_path: diagnosticLogPath
+  });
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

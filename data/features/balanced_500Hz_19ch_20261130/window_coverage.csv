@@ -1,0 +1,233 @@
+participant_id,condition,window_count,interval_samples,status,reason
+261029_000211VAISHNAVI BASELINE_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI BASELINE_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI CELEBRATION_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI CELEBRATION_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI HAPPY_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI HAPPY_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI PIANO_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI PIANO_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI SAD_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000211VAISHNAVI SAD_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000212_VAISHNAVI SUSPENSE EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000212_VAISHNAVI SUSPENSE EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000213VAISHNAVI PEACE_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000213VAISHNAVI PEACE_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000214 RAJESHWARI BASELINE_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000214 RAJESHWARI BASELINE_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000214 RAJESHWARI HAPPY_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000214 RAJESHWARI HAPPY_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI CELEBRATION EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI CELEBRATION EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI PEACE EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI PEACE EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI PIANO EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI PIANO EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI SAD EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI SAD EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI SUSPENSE EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000215_ RAJESHAWARI SUSPENSE EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  CELEBRATION AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  CELEBRATION AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  HAPPY AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  HAPPY AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  RELAXING PIANO AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  RELAXING PIANO AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  SAD AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN  SAD AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN BASELINE AF EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN BASELINE AF EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN PEACE  AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN PEACE  AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN SUSPENSE  AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_MADHUSUDAN SUSPENSE  AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI BASELINE AF EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI BASELINE AF EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI HAPPY AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI HAPPY AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING CELEBRATION AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING CELEBRATION AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING PEACE AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING PEACE AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING PIANO AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING PIANO AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING SUSPENSE AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI RELAXING SUSPENSE AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI SAD AF EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+261029_000219_VAISHNAVI SAD AF EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+aarya,baseline,0,0,skipped,"duplicate Baseline_start at source lines [2, 26064]; manual review required"
+aarya,stress,0,0,skipped,"duplicate Baseline_start at source lines [2, 26064]; manual review required"
+AMRUTA HAPPY261013_000190_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTA HAPPY261013_000190_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTA261013_000190_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTA261013_000190_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA CELEBRATION261013_000193_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA CELEBRATION261013_000193_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA RELAXAING261013_000191_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA RELAXAING261013_000191_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA SAD261013_000192_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA SAD261013_000192_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA SUSPESE261013_000196_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHA SUSPESE261013_000196_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHAPEACE261013_000197_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+AMRUTHAPEACE261013_000197_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+ananya_d,baseline,22,23050,included,
+ananya_d,stress,43,44102,included,
+anjali,baseline,60,61602,included,
+anjali,stress,62,63890,included,
+anushress_om,baseline,59,60822,included,
+anushress_om,stress,64,65798,included,
+Chaitanya,baseline,29,30338,included,
+Chaitanya,stress,73,74652,included,
+Divyansh,baseline,17,18364,included,
+Divyansh,stress,123,124002,included,
+Hema2,baseline,58,59062,included,
+Hema2,stress,43,44450,included,
+Hema_sunkad,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+Hema_sunkad,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+KanavR,baseline,29,30128,included,
+KanavR,stress,37,38118,included,
+MadanR,baseline,28,29782,included,
+MadanR,stress,45,46846,included,
+MADHUSUDAN BASELINE261029_000217_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN BASELINE261029_000217_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN CELEBRATION261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN CELEBRATION261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN HAPPY261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN HAPPY261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN PEACE261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN PEACE261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN RELAXING PIANO261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN RELAXING PIANO261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN SAD261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN SAD261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN SUSPENSE261029_000217_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+MADHUSUDAN SUSPENSE261029_000217_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Madhusudhan,baseline,14,15366,included,
+Madhusudhan,stress,76,77682,included,
+ManojaS,baseline,27,28980,included,
+ManojaS,stress,44,45144,included,
+Meghamam,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Meghamam,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Nikita_halli,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+Nikita_halli,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+NithinG,baseline,27,28140,included,
+NithinG,stress,40,41700,included,
+parthana_baseline,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+parthana_baseline,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+parthana_om,baseline,0,0,skipped,"duplicate stress_end at source lines [136732, 201860]; manual review required"
+parthana_om,stress,0,0,skipped,"duplicate stress_end at source lines [136732, 201860]; manual review required"
+PavitraH,baseline,0,0,skipped,"duplicate Baseline_start at source lines [2, 86916, 89812]; manual review required; duplicate Baseline_end at source lines [20960, 129616]; manual review required"
+PavitraH,stress,0,0,skipped,"duplicate Baseline_start at source lines [2, 86916, 89812]; manual review required; duplicate Baseline_end at source lines [20960, 129616]; manual review required"
+PRAMOD CELEBRATION261014_000203_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD CELEBRATION261014_000203_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD HAPPY261014_000200_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD HAPPY261014_000200_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD RELAXING261014_000201_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD RELAXING261014_000201_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD SAD 261014_000202_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD SAD 261014_000202_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD SAJJAN BASELINE261014_000199_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PRAMOD SAJJAN BASELINE261014_000199_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+PrathamS,baseline,25,26108,included,
+PrathamS,stress,2,3292,included,
+RAHUL BASELINE AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL BASELINE AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL BASELINE261029_000209_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL BASELINE261029_000209_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL CELEBRATION AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL CELEBRATION AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL CELEBRATION261029_000210_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL CELEBRATION261029_000210_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL HAPPY AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL HAPPY AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL HAPPY261029_000209_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL HAPPY261029_000209_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL PEACE AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL PEACE AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL PIANO261029_000210_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL PIANO261029_000210_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL RELAXING PIANO AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL RELAXING PIANO AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SAD AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SAD AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SAD261029_000209_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SAD261029_000209_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SUSPENCE AF  261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SUSPENCE AF  261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SUSPENSE261029_000210_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RAHUL SUSPENSE261029_000210_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Rajeshwari,baseline,0,0,skipped,missing stress_start; recording is not eligible in dataset manifest
+Rajeshwari,stress,0,0,skipped,missing stress_start; recording is not eligible in dataset manifest
+ravindra,baseline,65,66060,included,
+ravindra,stress,64,65762,included,
+SATVIK 261013_000189_EEG BASELINE,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK 261013_000189_EEG BASELINE,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC ENERGTIC261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC ENERGTIC261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC NEUTRAL261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC NEUTRAL261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC SUSPENSE261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTC SUSPENSE261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC PIANO261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC PIANO261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC SAD PIANO261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC SAD PIANO261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC261013_000189_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+SATVIK ACOUSTIC261013_000189_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+shreeshK,baseline,31,32154,included,
+shreeshK,stress,33,34450,included,
+shreyansh_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+shreyansh_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+shreyansh_hz_EEG,baseline,60,61240,included,
+shreyansh_hz_EEG,stress,63,64570,included,
+SnehalShetty,baseline,19,20814,included,
+SnehalShetty,stress,93,94786,included,
+sumangala_baseline_EEG,baseline,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sumangala_baseline_EEG,stress,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sumangala_om_EEG,baseline,60,61056,included,
+sumangala_om_EEG,stress,62,63254,included,
+VAISHNAVI,baseline,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VAISHNAVI,stress,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vasavi_naik,baseline,59,60566,included,
+vasavi_naik,stress,66,67500,included,
+vedanth_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vedanth_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vedanth_hz_EEG,baseline,61,62090,included,
+vedanth_hz_EEG,stress,62,63576,included,
+VINAY BASELINE261014_000204_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VINAY BASELINE261014_000204_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VINAY HAPPY261014_000204_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VINAY HAPPY261014_000204_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VINAY SAD261014_000205_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VINAY SAD261014_000205_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF BASELINE261029_000220_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF BASELINE261029_000220_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF CELEBRATION 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF CELEBRATION 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF HAPPY 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF HAPPY 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF PEACE 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF PEACE 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF RELAXAING PIANO 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF RELAXAING PIANO 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF SAD 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF SAD 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF SUSPENSE 261029_000220_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK AF SUSPENSE 261029_000220_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK BASELINE261029_000218_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK BASELINE261029_000218_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK CELEBRATION261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK CELEBRATION261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK HAPPY261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK HAPPY261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK PEACE261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK PEACE261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK REALAXING PIANO261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK REALAXING PIANO261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK SAD261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK SAD261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK SUSPENSE261029_000218_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VIVEK SUSPENSE261029_000218_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+YashS,baseline,0,0,skipped,"duplicate stress_start at source lines [60516, 138714]; manual review required; duplicate stress_end at source lines [101656, 139314]; manual review required"
+YashS,stress,0,0,skipped,"duplicate stress_start at source lines [60516, 138714]; manual review required; duplicate stress_end at source lines [101656, 139314]; manual review required"

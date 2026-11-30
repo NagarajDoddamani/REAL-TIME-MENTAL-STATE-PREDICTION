@@ -137,7 +137,8 @@ def write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None
 
 
 def convert(config_path: Path, marker_report_path: Path, manifest_path: Path,
-            eligible_dir: Path, output_dir: Path, overwrite: bool = False) -> dict[str, Any]:
+            eligible_dir: Path, output_dir: Path, overwrite: bool = False,
+            sampling_frequency_status: str = "verified_by_user_for_existing_recordings") -> dict[str, Any]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
     fs = config.get("sampling_frequency_hz")
     if not config.get("sampling_frequency_verified") or fs is None:
@@ -169,7 +170,7 @@ def convert(config_path: Path, marker_report_path: Path, manifest_path: Path,
     metadata = {
         "format": "verified_sampling_rate_training_features",
         "sampling_frequency_hz": fs,
-        "sampling_frequency_status": "verified_by_user_for_existing_recordings",
+        "sampling_frequency_status": sampling_frequency_status,
         "signal_units": config.get("signal_units"),
         "signal_units_status": "unverified",
         "channel_order": config["eeg_channels"],
@@ -208,10 +209,12 @@ def main() -> int:
     parser.add_argument("--eligible-dir", type=Path, default=ROOT / "data" / "processed" / "eligible")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "data" / "features" / "training_500Hz_19ch")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--sampling-frequency-status", default="verified_by_user_for_existing_recordings",
+                        help="record how the configured sampling frequency was verified")
     args = parser.parse_args()
     try:
         result = convert(args.config, args.marker_report, args.manifest, args.eligible_dir,
-                         args.output_dir, args.overwrite)
+                         args.output_dir, args.overwrite, args.sampling_frequency_status)
     except (OSError, ValueError, KeyError, ImportError) as exc:
         parser.exit(2, f"Feature preparation failed: {exc}\n")
     print(f"Prepared {result['window_count']} windows with {result['feature_count']} features each "

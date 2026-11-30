@@ -33,6 +33,9 @@ function setStatus(message, kind = '') {
   ui.status.textContent = message;
   ui.status.className = `status-message ${kind}`;
 }
+function logUiDiagnostic(level, event, details = {}) {
+  window.eegApp.writeDiagnostic({ level, event, details }).catch(() => {});
+}
 function setDot(id, state) { document.getElementById(id).className = state; }
 function shortUid(value) { return value ? `${value.slice(0, 8)}…${value.slice(-6)}` : 'UID unavailable'; }
 function clockText(seconds) {
@@ -182,6 +185,7 @@ function restoreControls() {
 }
 
 function handleLiveEvent(event) {
+  try {
   if (!event) return;
   if (event.type === 'error') {
     setStatus(event.error || 'Live acquisition failed.', 'error');
@@ -199,6 +203,8 @@ function handleLiveEvent(event) {
     document.getElementById('sideStatus').textContent = 'LIVE';
     if (!event.inference_enabled) {
       setStatus(`Live signal is being recorded locally. Model predictions are disabled: ${event.inference_block_reason || 'model input validation failed.'}`, 'error');
+    } else if (event.session.channel_mapping_warning) {
+      setStatus(`Live session started for ${event.session.participant_name}. The 19 model inputs are selected using a provisional EEGStudio layout-to-LSL index map; verify the mapping before interpreting predictions.`, 'working');
     } else {
       setStatus(`Live session started for ${event.session.participant_name}. EEGRT auto-selected the required electrodes from LSL labels; first prediction follows a complete 4-second window.`, 'success');
     }
@@ -247,6 +253,14 @@ function handleLiveEvent(event) {
     updateStressTrendNote();
     drawStress();
     drawBands();
+    logUiDiagnostic('INFO', 'prediction_rendered', {
+      window_index: event.prediction?.window_index,
+      predicted_condition: event.prediction?.predicted_condition,
+      stress_probability: event.prediction?.stress_probability ?? null,
+      baseline_probability: event.prediction?.baseline_probability ?? null,
+      displayed_stress_percent: Number.isFinite(Number(event.prediction?.stress_probability))
+        ? Number(event.prediction.stress_probability) * 100 : null
+    });
     return;
   }
   if (event.type === 'session_stopped') {
@@ -261,6 +275,13 @@ function handleLiveEvent(event) {
       : `Session saved locally. No predictions were produced.${event.inference_block_reason ? ` ${event.inference_block_reason}` : ''}`,
       event.summary?.window_count ? 'success' : '');
     refreshSessions();
+  }
+  } catch (error) {
+    logUiDiagnostic('ERROR', 'live_event_render_failed', {
+      event_type: event?.type, message: error?.message, stack: error?.stack,
+      window_index: event?.prediction?.window_index
+    });
+    setStatus(`Dashboard update failed: ${error?.message || error}`, 'error');
   }
 }
 
@@ -514,6 +535,17 @@ window.eegApp.onLiveExit(result => {
     restoreControls();
     setStatus(result.detail || `Acquisition process exited with code ${result.exitCode}.`, 'error');
   }
+});
+window.addEventListener('error', event => {
+  logUiDiagnostic('ERROR', 'renderer_uncaught_error', {
+    message: event.message, filename: event.filename, line: event.lineno,
+    column: event.colno, stack: event.error?.stack
+  });
+});
+window.addEventListener('unhandledrejection', event => {
+  logUiDiagnostic('ERROR', 'renderer_unhandled_rejection', {
+    message: event.reason?.message || String(event.reason), stack: event.reason?.stack
+  });
 });
 window.addEventListener('resize', () => { drawEeg(); drawStress(); drawBands(); });
 discoverStreams(); refreshSessions();

@@ -87,6 +87,23 @@ def map_eeg_channels(labels: list[str], expected: list[str]) -> dict[str, int]:
     return {name: lookup[name.casefold()] for name in expected}
 
 
+def map_eeg_channels_by_configured_indices(mapping: dict[str, Any], expected: list[str],
+                                           channel_count: int, expected_channel_count: int) -> dict[str, int]:
+    """Validate a deliberately configured positional map for unlabeled LSL streams."""
+    if channel_count != expected_channel_count:
+        raise ValueError(
+            f"unlabeled-stream mapping expects {expected_channel_count} channels; received {channel_count}"
+        )
+    if set(mapping) != set(expected):
+        raise ValueError("configured positional map must contain every expected model channel exactly once")
+    indices = [int(mapping[name]) for name in expected]
+    if len(set(indices)) != len(indices):
+        raise ValueError("configured positional map contains duplicate LSL channel indices")
+    if any(index < 0 or index >= channel_count for index in indices):
+        raise ValueError("configured positional map contains an index outside the incoming LSL stream")
+    return {name: int(mapping[name]) for name in expected}
+
+
 def estimate_rate(timestamps: Iterable[float], nominal_rate: float,
                   expected_rate: float, relative_tolerance: float = 0.02) -> dict[str, Any]:
     ts = np.asarray(list(timestamps), dtype=float)
@@ -193,7 +210,7 @@ class TrainedModel:
             mismatches.append(f"Python {expected_python_pair} required; current Python is {actual_python}")
 
         expected_libraries = self.metadata.get("library_versions", {})
-        for distribution in ("numpy", "scipy", "scikit-learn", "joblib"):
+        for distribution in ("numpy", "scipy", "scikit-learn", "joblib", "xgboost"):
             expected = expected_libraries.get(distribution)
             if not expected:
                 continue

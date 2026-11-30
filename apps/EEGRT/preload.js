@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('eegApp', {
   listSessions: limit => ipcRenderer.invoke('sessions:list', limit),
   getSessionReport: sessionId => ipcRenderer.invoke('session:report', sessionId),
   savePdfReport: report => ipcRenderer.invoke('report:pdf', report),
+  writeDiagnostic: entry => ipcRenderer.invoke('diagnostic:write', entry),
   onLiveEvent: callback => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('live:event', listener);

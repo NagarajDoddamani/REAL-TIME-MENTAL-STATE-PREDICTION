@@ -22,6 +22,49 @@ This compares Logistic Regression, Random Forest and RBF-SVM using leave-one-par
 
 XGBoost is included only if `xgboost` is already installed. Install core packages from `requirements.txt` if needed. No package is installed automatically by these scripts.
 
+## Balanced participant-wise training run
+
+For a class-balanced analysis, first audit and prepare the current raw collection
+into a separate processed directory, validate its event markers, and build
+features from only valid intervals. The sampling-frequency provenance is
+recorded explicitly; do not copy the example provenance below unless it matches
+the actual cohort.
+
+The balanced training option deterministically undersamples **within each
+participant** to that participant's smaller baseline/stress window count. This
+prevents participants with longer intervals from contributing more windows to
+one class. It balances both the held-out participant's evaluation windows and
+the training windows; therefore, reported metrics describe this balanced
+cohort, not the natural class prevalence. `balance_summary.csv` records counts
+before and after sampling. LOSO still keeps every participant wholly in one
+fold. The same LOSO folds select the model and estimate its results, so these
+scores are not independent external validation.
+
+Example for the 116-file audit snapshot confirmed at 500 Hz on 2026-11-30:
+
+```powershell
+python -m src.features.build_feature_dataset `
+  --config configs/eeg_config.json `
+  --marker-report data/processed/balanced_candidate_20261130/marker_validation.json `
+  --manifest data/processed/balanced_candidate_20261130/dataset_manifest.csv `
+  --eligible-dir data/processed/balanced_candidate_20261130/eligible `
+  --output-dir data/features/balanced_500Hz_19ch_20261130 `
+  --sampling-frequency-status verified_by_user_for_all_116_raw_recordings_on_2026-11-30
+
+python -m src.training.train_models `
+  --features data/features/balanced_500Hz_19ch_20261130/training_features.csv `
+  --window-index data/features/balanced_500Hz_19ch_20261130/window_index.csv `
+  --feature-manifest data/features/balanced_500Hz_19ch_20261130/feature_manifest.json `
+  --config configs/eeg_config.json `
+  --marker-report data/processed/balanced_candidate_20261130/marker_validation.json `
+  --output-dir models/balanced_all_raw_20261130 `
+  --balance-per-participant --balance-seed 42
+```
+
+The model is saved separately from the original `models/stress_model.pkl`.
+When XGBoost is selected, its version is recorded in model metadata and must be
+available in the inference environment.
+
 ## Replay a recorded segment at the configured rate
 
 The recorded replay feeds source samples in order as small chunks and paces them using the configured rate. For example, to replay 12 seconds starting at the validated baseline marker for `ananya_d`:

@@ -15,13 +15,14 @@ from typing import Any
 import numpy as np
 
 from eeg_pipeline import (RollingWindowBuffer, TrainedModel, estimate_rate,
-                          extract_stream_metadata, map_eeg_channels)
+                          extract_stream_metadata, map_eeg_channels,
+                          map_eeg_channels_by_configured_indices)
 from eeg_recording import LocalRecording
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG = ROOT / "eeg_config.json"
-DEFAULT_MODEL = ROOT / "stress_model.pkl"
-DEFAULT_MODEL_METADATA = ROOT / "model_metadata.json"
+DEFAULT_MODEL = ROOT / "xgboost_stress_model.pkl"
+DEFAULT_MODEL_METADATA = ROOT / "xgboost_model_metadata.json"
 
 
 def resolve_streams(wait_seconds: float = 2.0) -> list[Any]:
@@ -137,10 +138,29 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         channel_labels.extend([""] * (meta.channel_count - len(channel_labels)))
         channel_labels = [label or f"Ch {index + 1:02d}" for index, label in enumerate(channel_labels)]
         channel_mapping_method = None
+        channel_mapping_warning = None
         if inference_enabled:
             try:
-                channel_map = map_eeg_channels(raw_channel_labels, model.channels)
-                channel_mapping_method = "stream_channel_labels"
+                if any(str(label).strip() for label in raw_channel_labels):
+                    channel_map = map_eeg_channels(raw_channel_labels, model.channels)
+                    channel_mapping_method = "stream_channel_labels"
+                    channel_mapping_warning = None
+                else:
+                    positional = config.get("unlabeled_lsl_channel_mapping", {})
+                    if not positional.get("enabled"):
+                        raise ValueError(
+                            "LSL channel labels are blank and no explicit positional mapping is enabled"
+                        )
+                    channel_map = map_eeg_channels_by_configured_indices(
+                        positional.get("channel_indices", {}), model.channels,
+                        meta.channel_count,
+                        int(positional.get("expected_stream_channel_count", -1)),
+                    )
+                    channel_mapping_method = "provisional_eegstudio_layout_indices"
+                    channel_mapping_warning = (
+                        "Provisional index mapping from the EEGStudio screenshot; it assumes the REF layout "
+                        "entry is omitted from the 23-channel LSL vector and has not been independently verified."
+                    )
                 if meta.nominal_srate <= 0 or not np.isclose(meta.nominal_srate, expected, rtol=args.rate_tolerance):
                     raise ValueError(f"nominal stream rate {meta.nominal_srate:g} Hz is incompatible with model rate {expected:g} Hz")
                 model_indices = [channel_map[channel] for channel in model.channels]
@@ -181,6 +201,19 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     file_handler = logging.FileHandler(log_path, encoding="utf-8")
     file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     session_logger.addHandler(file_handler)
+    session_logger.info(
+        "session_initialized session_id=%s participant_id_present=%s stream=%s source_id=%s "
+        "channels=%d nominal_rate_hz=%s model=%s model_features=%d inference_enabled=%s "
+        "inference_block_reason=%s channel_mapping=%s window_samples=%d step_samples=%d",
+        session_id, bool(participant_id), meta.name, meta.source_id, meta.channel_count,
+        meta.nominal_srate, model.metadata.get("model_algorithm") if model else "unavailable",
+        len(model.feature_names) if model else 0, inference_enabled,
+        inference_block_reason or "none", channel_mapping_method or "none",
+        window_samples if model else 0, step_samples if model else 0)
+    session_logger.info("stream_channel_labels_raw=%s mapped_channel_indices=%s",
+                        raw_channel_labels, model_indices if model else "not mapped")
+    if inference_enabled and channel_mapping_method == "provisional_eegstudio_layout_indices":
+        session_logger.warning("channel_mapping_provisional=%s", channel_mapping_warning)
     start_wall = datetime.now(timezone.utc).isoformat()
     timestamp_history: deque[float] = deque(maxlen=10000)
     first_timestamp: float | None = None
@@ -190,6 +223,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
     empty_chunk_count = 0
     interruption_count = 0
     previous_chunk_last: float | None = None
+    last_progress_log_count = 0
     window_count = 0
     prediction_history: list[dict[str, Any]] = []
     session_record = {"session_id": session_id, "stream_name": meta.name, "stream_type": meta.stream_type,
@@ -203,6 +237,8 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "model_validation_accuracy": model.metadata.get("selected_model_cv_metrics", {}).get("accuracy") if model else None,
         "model_validation_macro_f1": model.metadata.get("selected_model_cv_metrics", {}).get("f1_macro") if model else None,
         "channel_labels_used": model.channels if model else [],
+        "channel_mapping_method": channel_mapping_method,
+        "channel_mapping_warning": channel_mapping_warning if inference_enabled else None,
         "prediction_enabled": inference_enabled,
         "inference_block_reason": inference_block_reason,
         "signal_units": "unknown", "device": ("simulated LSL test publisher; not Mitsar hardware"
@@ -214,8 +250,11 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
         "source_id": meta.source_id, "channel_count": meta.channel_count,
         "channel_labels": channel_labels, "channel_labels_raw": raw_channel_labels,
         "channel_mapping": ({name: index for name, index in zip(model.channels, model_indices)} if model else {}),
+        "channel_mapping_method": channel_mapping_method,
+        "channel_mapping_warning": channel_mapping_warning if inference_enabled else None,
         "nominal_sampling_rate_hz": meta.nominal_srate,
-        "started_at_utc": start_wall, "device": session_record["properties"]["device"]},
+        "started_at_utc": start_wall, "device": session_record["properties"]["device"],
+        "diagnostic_log_path": str(log_path)},
         inference_enabled=inference_enabled, inference_block_reason=inference_block_reason,
         channel_mapping_method=channel_mapping_method,
         model={"algorithm": model.metadata.get("model_algorithm"),
@@ -284,6 +323,13 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                 timestamp_count += len(stamp_values)
                 timestamp_history.extend(stamp_values)
             recorder.write_samples(chunk, stamp_values)
+            if recorder.sample_count - last_progress_log_count >= max(1, int(expected or meta.nominal_srate or 1) * 5):
+                session_logger.info(
+                    "acquisition_progress samples=%d chunksize=%d latest_timestamp=%s empty_chunks=%d "
+                    "windows=%d inference_enabled=%s",
+                    recorder.sample_count, len(chunk), stamp_values[-1] if stamp_values else None,
+                    empty_chunk_count, window_count, inference_enabled)
+                last_progress_log_count = recorder.sample_count
             if json_events:
                 try:
                     display_values_valid = np.isfinite(np.asarray(chunk, dtype=float)).all() and np.isfinite(stamp_values).all()
@@ -293,6 +339,8 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                     _emit_json(True, "sample_chunk", first_sample_index=recorder.sample_count - len(chunk),
                                sample_count=len(chunk), samples=chunk, timestamps=stamp_values)
                 else:
+                    session_logger.warning("signal_quality_warning non_numeric_or_nonfinite_samples count=%d",
+                                           len(chunk))
                     _emit_json(True, "signal_quality_warning", message="Non-numeric or non-finite sample/timestamp chunk received; preserved locally, not drawn or used for model inference.")
             if event_inlet is not None:
                 event_samples, event_timestamps = event_inlet.pull_chunk(timeout=0.0, max_samples=256)
@@ -308,6 +356,7 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                     raise
                 inference_enabled = False
                 inference_block_reason = f"Incoming window validation failed: {exc}"
+                session_logger.exception("inference_blocked while buffering EEG window")
                 session_record["properties"].update({"prediction_enabled": False,
                     "inference_block_reason": inference_block_reason})
                 _emit_json(json_events, "inference_blocked", reason=inference_block_reason)
@@ -319,11 +368,17 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                         raise RuntimeError(f"timestamp-derived rate is not compatible with model: {rate_result}")
                     inference_enabled = False
                     inference_block_reason = f"Timestamp-derived sampling rate is incompatible with the trained model: {rate_result}"
+                    session_logger.error("inference_blocked due to timestamp-derived rate: %s", rate_result)
                     session_record["properties"].update({"prediction_enabled": False,
                         "inference_block_reason": inference_block_reason})
                     _emit_json(json_events, "inference_blocked", reason=inference_block_reason)
                     break
                 window_count += 1
+                session_logger.info(
+                    "complete_window index=%d start_sample=%d window_samples=%d timestamp_start=%s "
+                    "timestamp_end=%s observed_rate_hz=%s",
+                    window_count, start_sample, len(signal_window), t0, t1,
+                    rate_result.get("observed_rate_hz"))
                 result = model.predict_window(signal_window, t0, t1, window_count)
                 result["window_start_sample"] = start_sample
                 result["elapsed_seconds"] = (start_sample + window_samples) / expected
@@ -338,9 +393,16 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
                 session_logger.info("window=%d prediction=%s baseline_probability=%s stress_probability=%s",
                     window_count, result["predicted_condition"], result.get("baseline_probability"),
                     result.get("stress_probability"))
+                if result.get("stress_probability") is None:
+                    session_logger.error("window=%d has no stress_probability; model classes=%s",
+                                         window_count, getattr(model.model, "classes_", None))
     except KeyboardInterrupt:
         if not json_events:
             print("Stop requested; flushing local recording.")
+        session_logger.info("keyboard_interrupt_received; flushing session")
+    except Exception:
+        session_logger.exception("unhandled live acquisition or prediction failure")
+        raise
     finally:
         end_wall = datetime.now(timezone.utc).isoformat()
         session_logger.info("Stopping session; samples=%d windows=%d", recorder.sample_count, window_count)

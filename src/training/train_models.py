@@ -125,6 +125,34 @@ def _positive_scores(model: Any, X: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-np.clip(decision, -50, 50)))
 
 
+def balance_indices_by_participant(y: np.ndarray, groups: np.ndarray, seed: int = 42
+                                   ) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Deterministically undersample each participant to equal class counts."""
+    rng = np.random.default_rng(seed)
+    kept: list[int] = []
+    report: list[dict[str, Any]] = []
+    for participant in sorted(set(groups.tolist()), key=str.casefold):
+        participant_indices = np.flatnonzero(groups == participant)
+        class_indices = {label: participant_indices[y[participant_indices] == label]
+                         for label in LABELS}
+        keep_count = min(len(class_indices[0]), len(class_indices[1]))
+        if keep_count < 1:
+            raise ValueError(f"{participant} is missing baseline or stress windows; cannot balance participant")
+        selected = []
+        for label in LABELS:
+            selected.extend(rng.choice(class_indices[label], size=keep_count, replace=False).tolist())
+        kept.extend(selected)
+        report.append({
+            "participant_id": participant,
+            "baseline_before": int(len(class_indices[0])),
+            "stress_before": int(len(class_indices[1])),
+            "windows_per_class_retained": int(keep_count),
+            "baseline_removed": int(len(class_indices[0]) - keep_count),
+            "stress_removed": int(len(class_indices[1]) - keep_count),
+        })
+    return np.asarray(sorted(kept), dtype=int), report
+
+
 def evaluate_loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
                   feature_rows: list[dict[str, str]], factories: dict[str, Any]
                   ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -189,11 +217,13 @@ def evaluate_loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
 
 def train(features_path: Path, config_path: Path, marker_report_path: Path,
           window_index_path: Path, feature_manifest_path: Path,
-          output_dir: Path, overwrite: bool = False) -> dict[str, Any]:
+          output_dir: Path, overwrite: bool = False,
+          balance_per_participant: bool = False, balance_seed: int = 42) -> dict[str, Any]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
     manifest = json.loads(feature_manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("sampling_frequency_status") != "verified_by_user_for_existing_recordings":
-        raise ValueError("feature manifest does not mark the user-confirmed existing recordings as 500 Hz")
+    sampling_frequency_status = str(manifest.get("sampling_frequency_status") or "")
+    if "verified_by_user" not in sampling_frequency_status.casefold():
+        raise ValueError("feature manifest does not document user verification of its sampling frequency")
     if float(manifest.get("sampling_frequency_hz", -1)) != float(config.get("sampling_frequency_hz", -2)):
         raise ValueError("feature manifest and training configuration sampling rates differ")
     marker_report = json.loads(marker_report_path.read_text(encoding="utf-8"))
@@ -214,6 +244,18 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
     if not np.isfinite(X).all() or set(y.tolist()) != set(LABELS):
         raise ValueError("training matrix contains invalid values or is missing one of the two labels")
 
+    unbalanced_window_count = int(len(y))
+    pre_balance_class_counts = {str(label): int(np.sum(y == label)) for label in LABELS}
+    if balance_per_participant:
+        selected_indices, balance_report = balance_indices_by_participant(y, groups, balance_seed)
+        X = X[selected_indices]
+        y = y[selected_indices]
+        groups = groups[selected_indices]
+        feature_rows = [feature_rows[index] for index in selected_indices]
+    else:
+        balance_report = []
+    post_balance_class_counts = {str(label): int(np.sum(y == label)) for label in LABELS}
+
     factories = model_factories()
     comparison, fold_rows, prediction_rows = evaluate_loso(X, y, groups, feature_rows, factories)
     selected_name = max(comparison, key=lambda name: (
@@ -228,7 +270,8 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
     expected_paths = [output_dir / "stress_model.pkl", output_dir / "feature_names.json",
                       output_dir / "model_metadata.json", evaluation_dir / "model_comparison.json",
                       evaluation_dir / "cross_validation_results.csv", evaluation_dir / "out_of_fold_predictions.csv",
-                      evaluation_dir / "confusion_matrix.png", evaluation_dir / "classification_report.json"]
+                      evaluation_dir / "confusion_matrix.png", evaluation_dir / "classification_report.json",
+                      evaluation_dir / "balance_summary.csv"]
     present = [str(path) for path in expected_paths if path.exists()]
     if present and not overwrite:
         raise FileExistsError("model outputs already exist; use --overwrite to replace: " + ", ".join(present))
@@ -251,9 +294,22 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "participants": sorted(set(groups.tolist()), key=str.casefold),
         "window_count": int(len(y)),
         "class_window_counts": {str(label): int(np.sum(y == label)) for label in LABELS},
+        "balance_policy": ("within-participant deterministic undersampling to equal baseline/stress window counts"
+                           if balance_per_participant else "none"),
+        "balance_seed": int(balance_seed) if balance_per_participant else None,
+        "pre_balance_window_count": unbalanced_window_count,
+        "pre_balance_class_window_counts": pre_balance_class_counts,
     }, indent=2, allow_nan=False), encoding="utf-8")
     _write_rows(evaluation_dir / "cross_validation_results.csv", fold_rows)
     _write_rows(evaluation_dir / "out_of_fold_predictions.csv", prediction_rows)
+    _write_rows(evaluation_dir / "balance_summary.csv", balance_report or [{
+        "participant_id": participant,
+        "baseline_before": int(np.sum((groups == participant) & (y == 0))),
+        "stress_before": int(np.sum((groups == participant) & (y == 1))),
+        "windows_per_class_retained": "not_balanced",
+        "baseline_removed": 0,
+        "stress_removed": 0,
+    } for participant in sorted(set(groups.tolist()), key=str.casefold)])
 
     selected_oof = comparison[selected_name]["pooled_out_of_fold"]
     (evaluation_dir / "classification_report.json").write_text(json.dumps({
@@ -272,8 +328,10 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
     plt.close(figure)
 
     try:
-        package_versions = {name: importlib.metadata.version(name) for name in
-                            ("numpy", "scipy", "scikit-learn", "joblib", "matplotlib")}
+        package_names = ["numpy", "scipy", "scikit-learn", "joblib", "matplotlib"]
+        if selected_name == "xgboost":
+            package_names.append("xgboost")
+        package_versions = {name: importlib.metadata.version(name) for name in package_names}
     except importlib.metadata.PackageNotFoundError:
         package_versions = {}
     participant_ids = sorted(set(groups.tolist()), key=str.casefold)
@@ -281,7 +339,7 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "model_algorithm": selected_name,
         "candidate_algorithms": list(factories),
         "sampling_frequency_hz": 500,
-        "sampling_frequency_status": "user_confirmed_for_existing_21_recordings; live stream still unverified",
+        "sampling_frequency_status": f"{sampling_frequency_status}; live stream still unverified",
         "window_duration_seconds": 4.0,
         "window_samples": 2000,
         "window_step_samples": 1000,
@@ -301,6 +359,14 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "selected_model_cv_metrics": selected_oof,
         "all_model_cv_metrics": comparison,
         "class_window_counts": {str(label): int(np.sum(y == label)) for label in LABELS},
+        "balance_policy": ("within-participant deterministic undersampling to equal baseline/stress window counts"
+                           if balance_per_participant else "none"),
+        "balance_seed": int(balance_seed) if balance_per_participant else None,
+        "pre_balance_window_count": unbalanced_window_count,
+        "pre_balance_class_window_counts": pre_balance_class_counts,
+        "windows_removed_by_class": {str(label): pre_balance_class_counts[str(label)] - post_balance_class_counts[str(label)]
+                                      for label in LABELS},
+        "balance_summary_path": str(evaluation_dir / "balance_summary.csv"),
         "python_version": platform.python_version(),
         "library_versions": package_versions,
         "model_created_utc": datetime.now(timezone.utc).isoformat(),
@@ -337,10 +403,15 @@ def main() -> int:
     parser.add_argument("--marker-report", type=Path, default=root / "data" / "processed" / "marker_validation.json")
     parser.add_argument("--output-dir", type=Path, default=root / "models")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--balance-per-participant", action="store_true",
+                        help="undersample each participant to equal baseline/stress window counts before LOSO")
+    parser.add_argument("--balance-seed", type=int, default=42,
+                        help="random seed for deterministic per-participant undersampling")
     args = parser.parse_args()
     try:
         metadata = train(args.features, args.config, args.marker_report, args.window_index,
-                         args.feature_manifest, args.output_dir, args.overwrite)
+                         args.feature_manifest, args.output_dir, args.overwrite,
+                         args.balance_per_participant, args.balance_seed)
     except (OSError, ValueError, KeyError, ImportError, TypeError) as exc:
         parser.exit(2, f"Training stopped: {exc}\n")
     print(f"Selected {metadata['model_algorithm']} by mean participant macro F1; "

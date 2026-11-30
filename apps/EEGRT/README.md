@@ -28,6 +28,18 @@ Sessions are written under `data/live/combined-app/`:
 - `events/`: optional separately selected event stream.
 - `logs/`: acquisition diagnostics.
 
+For diagnosis of a missing or frozen live percentage, send both the app-wide
+`data/live/combined-app/logs/eeg_rt_runtime.log` and the matching
+`acquisition_<session-id>.log`. The app-wide log records Electron/Python events
+without EEG sample values; the session log records sample progress, validated
+window creation, predictions, and Python exceptions. Session metadata includes
+the matching per-session log path.
+
+In the app-wide log, `python_event_sample_chunk` confirms data reached Electron,
+`complete_window` in the session log confirms window generation, and
+`python_event_prediction` confirms inference returned a score. If a prediction
+event exists but `prediction_rendered` does not, inspect the renderer error entries.
+
 The Session Reports view reads these local files. It does not depend on a
 network connection or database.
 
@@ -91,9 +103,14 @@ The application preserves incoming samples and timestamps without filtering,
 normalization, or resampling. It automatically selects the 19 expected model
 channels by their LSL labels, ignores extra channels, and recognizes common
 reference suffixes such as `Fp1-Av`. If labels are absent, generic `Ch 01`-style
-columns are used only to preserve and display the recording and inference stays
-blocked. The application never guesses that the first 19 channels are EEG;
-enable electrode labels in the EEGStudio LSL outlet for automatic selection.
+columns are used for recording and display. For the reported 23-channel stream,
+EEGRT now has a **provisional** index map based on the user-provided numbered
+SmartDRY layout screenshot: it assumes the REF layout entry is not transmitted
+as an LSL sample channel. This map selects only the 19 scalp inputs and ignores
+the four auxiliary positions. The mapping has not been independently verified;
+the UI and session metadata flag it as provisional. Confirm it against EEGStudio's
+export or Mitsar support before treating predictions as valid. If the stream has
+a different channel count, positional inference is blocked.
 Rate estimation uses total received samples divided by their timestamp span,
 while each model window contains exactly 2,000 ordered samples and its
 timestamp span is validated. Original timestamps are never changed. Signal
@@ -101,10 +118,16 @@ units and whether EEGStudio's configured filters affect the LSL signal remain
 unverified.
 Predictions estimate experimental conditions and are not clinical diagnoses.
 
+EEGRT uses the balanced XGBoost model bundled as `xgboost_stress_model.pkl`;
+the earlier SVM artifact remains available as `stress_model.pkl`. The XGBoost
+metadata and feature schema are bundled separately and are selected by default.
+Its participant-wise leave-one-participant-out evaluation was modest, so treat
+its output as experimental and do not interpret it as a clinical stress measure.
+
 The live trend redraws whenever the model emits a completed-window prediction:
 after the first 4-second window, then once per 2-second step. Between predictions,
 the latest score is held while the live time axis advances. The plotted value is
-the saved SVM's class-1 `predict_proba` output. Class 0 means the dataset's
+the saved XGBoost model's class-1 `predict_proba` output. Class 0 means the dataset's
 experimental baseline label; it does not establish that a participant is calm.
 Class 1 means the experimental stress-condition label; neither is a clinical
 or directly measured mental state.
