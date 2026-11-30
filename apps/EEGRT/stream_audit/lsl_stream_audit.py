@@ -191,10 +191,13 @@ def audit_stream(info: Any, index: int, duration_seconds: float, connect_timeout
         mapping_state, mapping, missing, extras, duplicates = _mapping_result(labels, meta["channel_count"])
         lines.append(f"Expected channel mapping: {mapping_state}")
         lines.append(f"Expected EEG channels: {', '.join(EXPECTED_EEG_CHANNELS)}")
-        lines.append("Channel index and connected label (zero-based index):")
+        lines.append("Anonymous signal numbering (one-based display number; LSL index is zero-based):")
         for channel_index in range(meta["channel_count"]):
             label = labels[channel_index] if channel_index < len(labels) else ""
-            lines.append(f"  {channel_index:02d}: {label if label else '<blank>'}")
+            lines.append(
+                f"  Signal {channel_index + 1} (LSL index {channel_index}): "
+                f"{label if label else '<blank>'}"
+            )
         lines.append("Mapped EEG channel indices: " + (
             ", ".join(f"{name}={mapping[name]}" for name in EXPECTED_EEG_CHANNELS if name in mapping)
             or "none"))
@@ -304,12 +307,12 @@ def audit_stream(info: Any, index: int, duration_seconds: float, connect_timeout
 
         lines.append("")
         lines.append("PER-CHANNEL NUMERIC QUALITY SUMMARY (raw EEG values are not written to this report)")
-        lines.append("index | label | finite | nonfinite | nonnumeric | min | max | mean | std")
+        lines.append("signal | LSL index | label | finite | nonfinite | nonnumeric | min | max | mean | std")
         for channel_index, channel_stats in enumerate(stats):
             label = labels[channel_index] if channel_index < len(labels) else ""
             minimum, maximum, mean, std = channel_stats.summary()
             lines.append(
-                f"{channel_index:02d} | {label or '<blank>'} | {channel_stats.finite_count} | "
+                f"Signal {channel_index + 1} | {channel_index} | {label or '<blank>'} | {channel_stats.finite_count} | "
                 f"{channel_stats.nonfinite_count} | {channel_stats.nonnumeric_count} | "
                 f"{_format(minimum)} | {_format(maximum)} | {_format(mean)} | {_format(std)}"
             )

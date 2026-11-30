@@ -30,6 +30,9 @@ resolver labels), channel order, nominal and timestamp-derived rates, timestamp
 gaps, sample counts, and per-channel finite-value summaries. It compares rate
 against 500 Hz as a reference but never changes the stream rate. Blank channel
 labels are reported as unresolved; the tool will not guess electrode identities.
+The report also assigns anonymous one-based display names (`Signal 1`, `Signal 2`, ...).
+`Signal 1` means LSL channel index `0`; this numbering does not identify electrodes or
+prove that LSL order matches EEGStudio's numbered electrode layout.
 
 Send the resulting `lsl_stream_audit_*.txt` report for review. If `pylsl` is not
 available in the selected Python environment, run it with EEGRT's Python 3.10
