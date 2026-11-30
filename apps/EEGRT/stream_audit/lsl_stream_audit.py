@@ -168,7 +168,10 @@ def audit_stream(info: Any, index: int, duration_seconds: float, connect_timeout
     resolver_meta = _metadata(info)
     lines.append("SELECTED STREAM (resolver metadata)")
     lines.append(_stream_line(index, resolver_meta))
-    inlet = StreamInlet(info, max_buflen=max(10.0, duration_seconds + 2.0), processing_flags=0)
+    # pylsl/liblsl expects an integer max_buflen; passing 22.0 raises a ctypes
+    # ArgumentError even though the value is numerically valid.
+    max_buffer_seconds = int(math.ceil(max(10.0, duration_seconds + 2.0)))
+    inlet = StreamInlet(info, max_buflen=max_buffer_seconds, processing_flags=0)
     lines.append(f"Connection requested with timeout: {connect_timeout:g} seconds")
     inlet.open_stream(timeout=connect_timeout)
     try:
