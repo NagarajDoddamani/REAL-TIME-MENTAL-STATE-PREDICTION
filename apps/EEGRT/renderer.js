@@ -206,7 +206,12 @@ function handleLiveEvent(event) {
     document.getElementById('waveDot').className = 'online';
     document.getElementById('sideStatus').textContent = 'LIVE';
     if (!event.inference_enabled) {
-      setStatus(`Live signal is being recorded locally. Model predictions are disabled: ${event.inference_block_reason || 'model input validation failed.'}`, 'error');
+      const inferenceReason = event.inference_block_reason || 'model input validation failed.';
+      const modelDependencyMissing = /xgboost .*required|not installed/i.test(inferenceReason);
+      const setupHint = modelDependencyMissing
+        ? ' Close EEGRT, run `powershell -ExecutionPolicy Bypass -File .\\setup_env.ps1` from apps\\EEGRT, then restart.'
+        : '';
+      setStatus(`Live signal is being recorded locally. Model predictions are disabled: ${inferenceReason}${setupHint}`, 'error');
     } else if (event.session.channel_mapping_warning) {
       setStatus(`Live session started for ${event.session.participant_name}. The 19 model inputs are selected using a provisional EEGStudio layout-to-LSL index map; verify the mapping before interpreting predictions.`, 'working');
     } else {

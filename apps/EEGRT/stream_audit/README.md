@@ -48,3 +48,6 @@ py -3.10 .\apps\EEGRT\stream_audit\lsl_stream_audit.py --stream-index 0 --durati
 cd .\apps\EEGRT
 python .\eeg_cli.py discover --resolve-wait 2
 npm start
+
+.\setup_env.ps1
+npm start

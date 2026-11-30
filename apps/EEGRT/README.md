@@ -6,13 +6,17 @@ database. Session metadata and predictions are kept in local JSON/CSV files.
 
 ## Run
 
-From this directory, install the Python dependencies into the supported Python
-environment, then launch Electron:
+From this directory, prepare the dedicated Python 3.10 model environment and
+then launch Electron:
 
 ```powershell
-python -m pip install -r requirements.txt
+.\setup_env.ps1
 npm start
 ```
+
+`setup_env.ps1` installs the pinned requirements into `apps/EEGRT/.venv` and
+checks that the saved XGBoost artifact loads before the app starts. If the app
+reports that XGBoost is missing, close EEGRT, run the setup script, and restart.
 
 Start the EEGStudio LSL Outlet first, then use **Refresh streams**. Select the
 stream explicitly, enter participant details, and start the live session. Stop
@@ -44,6 +48,13 @@ For a single plain-text log location beside the LSL audit reports, use
 and `stream_audit/reports/eeg_rt_electron_log.txt` (Electron/UI delivery). Both
 are append-only `.txt` files. The Python log records pipeline stages; the
 Electron log records whether those events reached the dashboard renderer.
+
+The server log diagnosis on 2026-11-30 found that EEGStudio delivered 22,886
+samples at approximately 500 Hz, but the department laptop's EEGRT `.venv` did
+not contain the required `xgboost==3.2.0`. Model loading therefore failed,
+inference was disabled, and the pipeline correctly created zero prediction
+windows. Run `setup_env.ps1` to install the declared requirements and validate
+the model before the next live session.
 
 In the app-wide log, `python_event_sample_chunk` confirms data reached Electron,
 `python_event_window_ready` and `window_built` confirm a complete sample-count
