@@ -1,0 +1,10 @@
+EEGRT LSL STREAM AUDIT
+Report created UTC: 2026-11-30T09:21:04.132685+00:00
+Expected model channels: 19
+Expected model rate for comparison: 500 Hz (not imposed on stream)
+No EEG sample values are stored by this audit script.
+Physical units and raw-versus-processed status are unknown; received samples are not modified.
+
+Discovered stream count: 0
+No LSL outlet was discovered. Start EEGStudio's LSL Outlet and retry.
+AUDIT ERROR: stream index 0 is out of range.

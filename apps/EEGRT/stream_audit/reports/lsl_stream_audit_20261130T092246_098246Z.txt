@@ -1,0 +1,101 @@
+EEGRT LSL STREAM AUDIT
+Report created UTC: 2026-11-30T09:22:27.731547+00:00
+Expected model channels: 19
+Expected model rate for comparison: 500 Hz (not imposed on stream)
+No EEG sample values are stored by this audit script.
+Physical units and raw-versus-processed status are unknown; received samples are not modified.
+
+Discovered stream count: 1
+DISCOVERED STREAMS (resolver view)
+[0] name='Mitsar'; type='EEG'; source_id='6952015'; uid='3e72e932-d11f-4956-9dbd-02cc447cb8ca'; channels=23; nominal_rate_hz=500; format=float32; resolver_labels=<blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>
+Potential marker/event stream indices by name/type only: none detected
+
+SELECTED STREAM (resolver metadata)
+[0] name='Mitsar'; type='EEG'; source_id='6952015'; uid='3e72e932-d11f-4956-9dbd-02cc447cb8ca'; channels=23; nominal_rate_hz=500; format=float32; resolver_labels=<blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>
+Connection requested with timeout: 10 seconds
+
+CONNECTED INLET METADATA (used for channel inspection)
+[0] name='Mitsar'; type='EEG'; source_id='6952015'; uid='3e72e932-d11f-4956-9dbd-02cc447cb8ca'; channels=23; nominal_rate_hz=500; format=float32; resolver_labels=<blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>
+Expected channel mapping: UNRESOLVED: all channel labels are blank; do not infer electrode identities from position or values
+Expected EEG channels: Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5, P3, Pz, P4, T6, O1, O2
+Anonymous signal numbering (one-based display number; LSL index is zero-based):
+  Signal 1 (LSL index 0): <blank>
+  Signal 2 (LSL index 1): <blank>
+  Signal 3 (LSL index 2): <blank>
+  Signal 4 (LSL index 3): <blank>
+  Signal 5 (LSL index 4): <blank>
+  Signal 6 (LSL index 5): <blank>
+  Signal 7 (LSL index 6): <blank>
+  Signal 8 (LSL index 7): <blank>
+  Signal 9 (LSL index 8): <blank>
+  Signal 10 (LSL index 9): <blank>
+  Signal 11 (LSL index 10): <blank>
+  Signal 12 (LSL index 11): <blank>
+  Signal 13 (LSL index 12): <blank>
+  Signal 14 (LSL index 13): <blank>
+  Signal 15 (LSL index 14): <blank>
+  Signal 16 (LSL index 15): <blank>
+  Signal 17 (LSL index 16): <blank>
+  Signal 18 (LSL index 17): <blank>
+  Signal 19 (LSL index 18): <blank>
+  Signal 20 (LSL index 19): <blank>
+  Signal 21 (LSL index 20): <blank>
+  Signal 22 (LSL index 21): <blank>
+  Signal 23 (LSL index 22): <blank>
+Mapped EEG channel indices: none
+Additional/non-EEG labeled fields: none identified
+Missing expected EEG labels: Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5, P3, Pz, P4, T6, O1, O2
+Duplicate expected EEG labels: none
+
+SAMPLE CAPTURE
+Capture duration requested: 15 seconds
+Nominal LSL rate: 500 Hz
+Expected model rate for comparison only: 500 Hz
+Nominal rate within 2% tolerance: yes
+Samples received: 7940
+Timestamp values received: 7940
+Missing timestamps relative to samples: 0
+Non-finite timestamps: 0
+Observed duration from LSL timestamps: 15.0979966 seconds
+Observed rate from full timestamp span: 525.831354 Hz
+Observed rate from median positive interval: 999992.386 Hz
+Median positive sample interval: 1.00000761e-06 seconds
+Non-positive timestamp intervals: 0
+Intervals greater than 1.5x median interval: 583
+Sample value Python types seen: float
+Rows with unexpected sample width: 0
+Malformed sample rows: 0
+Channels containing invalid values (zero-based indices): none
+Channels with no finite samples (zero-based indices): none
+Flat channels (std <= 1e-12; check signal/units; zero-based indices): 22
+
+PER-CHANNEL NUMERIC QUALITY SUMMARY (raw EEG values are not written to this report)
+signal | LSL index | label | finite | nonfinite | nonnumeric | min | max | mean | std
+Signal 1 | 0 | <blank> | 7940 | 0 | 0 | -647765.938 | 830159.938 | 1930.30961 | 176104.098
+Signal 2 | 1 | <blank> | 7940 | 0 | 0 | -642245.25 | 874797 | 1893.70644 | 177815.08
+Signal 3 | 2 | <blank> | 7940 | 0 | 0 | -654843.562 | 845231.75 | 1670.42591 | 178873.583
+Signal 4 | 3 | <blank> | 7940 | 0 | 0 | -596995.562 | 488637.75 | -6149.10287 | 129019.309
+Signal 5 | 4 | <blank> | 7940 | 0 | 0 | -641172 | 783696.938 | -4466.81734 | 153600.642
+Signal 6 | 5 | <blank> | 7940 | 0 | 0 | -621503.938 | 837516.188 | 1473.56151 | 168829.197
+Signal 7 | 6 | <blank> | 7940 | 0 | 0 | -646053.062 | 877184.812 | 2017.29414 | 177742.516
+Signal 8 | 7 | <blank> | 7940 | 0 | 0 | -649785.75 | 876846 | 1994.26686 | 178096.38
+Signal 9 | 8 | <blank> | 7940 | 0 | 0 | -102252.977 | 166585.984 | -10076.9905 | 41847.2353
+Signal 10 | 9 | <blank> | 7940 | 0 | 0 | -551988.375 | 767677.688 | 504.393867 | 125800.136
+Signal 11 | 10 | <blank> | 7940 | 0 | 0 | -634222.938 | 748237.062 | 1395.2376 | 151782.971
+Signal 12 | 11 | <blank> | 7940 | 0 | 0 | -632326.688 | 854268 | 1560.17461 | 176844.7
+Signal 13 | 12 | <blank> | 7940 | 0 | 0 | -640570.688 | 874429.312 | 2009.75026 | 179001.673
+Signal 14 | 13 | <blank> | 7940 | 0 | 0 | -691584.562 | 748319.062 | -16700.6967 | 159229.966
+Signal 15 | 14 | <blank> | 7940 | 0 | 0 | -479502.156 | 193947.406 | -6160.60749 | 96750.9768
+Signal 16 | 15 | <blank> | 7940 | 0 | 0 | -75858.8672 | 61538.168 | -1748.94827 | 18955.6558
+Signal 17 | 16 | <blank> | 7940 | 0 | 0 | -643108.188 | 877729.188 | 1863.7689 | 178096.876
+Signal 18 | 17 | <blank> | 7940 | 0 | 0 | -571170.25 | 762150.688 | 1680.4364 | 165239.188
+Signal 19 | 18 | <blank> | 7940 | 0 | 0 | -652823.812 | 866000.062 | -2157.60969 | 166032.159
+Signal 20 | 19 | <blank> | 7940 | 0 | 0 | -650427.5 | 876760.5 | 1889.94843 | 178765.992
+Signal 21 | 20 | <blank> | 7940 | 0 | 0 | -661642 | 877437.188 | 2198.84418 | 179032.808
+Signal 22 | 21 | <blank> | 7940 | 0 | 0 | -647765.938 | 830159.938 | 1930.30961 | 176104.098
+Signal 23 | 22 | <blank> | 7940 | 0 | 0 | 0 | 0 | 0 | 0
+
+AUDIT CONCLUSION
+Channel-to-electrode mapping is not established. Do not use positional guesses for model predictions.
+Observed rate differs from the configured model rate; inference should remain blocked pending investigation.
+Signal units and raw-versus-processed status remain unknown unless verified separately.
