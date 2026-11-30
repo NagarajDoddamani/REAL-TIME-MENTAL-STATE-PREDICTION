@@ -1,0 +1,15 @@
+EEGRT LSL STREAM AUDIT
+Report created UTC: 2026-11-30T08:40:37.099781+00:00
+Expected model channels: 19
+Expected model rate for comparison: 500 Hz (not imposed on stream)
+No EEG sample values are stored by this audit script.
+Physical units and raw-versus-processed status are unknown; received samples are not modified.
+
+Discovered stream count: 1
+DISCOVERED STREAMS (resolver view)
+[0] name='Mitsar'; type='EEG'; source_id='6952015'; uid='4f51fb8f-8a91-4470-8e27-bca7b89e6caa'; channels=23; nominal_rate_hz=500; format=float32; resolver_labels=<blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>, <blank>
+Potential marker/event stream indices by name/type only: none detected
+
+
+AUDIT ERROR
+ArgumentError: argument 2: TypeError: Don't know how to convert parameter 2

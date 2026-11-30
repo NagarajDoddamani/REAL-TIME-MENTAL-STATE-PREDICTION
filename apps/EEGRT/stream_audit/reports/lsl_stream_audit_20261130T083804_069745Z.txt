@@ -1,0 +1,10 @@
+EEGRT LSL STREAM AUDIT
+Report created UTC: 2026-11-30T08:38:04.069745+00:00
+Expected model channels: 19
+Expected model rate for comparison: 500 Hz (not imposed on stream)
+No EEG sample values are stored by this audit script.
+Physical units and raw-versus-processed status are unknown; received samples are not modified.
+
+AUDIT ERROR
+pylsl is not installed in this Python environment.
+No module named 'pylsl'
