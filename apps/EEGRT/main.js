@@ -38,27 +38,44 @@ process.on('unhandledRejection', reason => {
   });
 });
 
+
 function pythonExecutable() {
-  if (process.env.EEG_PYTHON) return process.env.EEG_PYTHON;
+  // Prefer the actual EEGRT virtual environment.
   const venvCandidates = [
+    path.join(appRoot, 'venv', 'Scripts', 'python.exe'),
     path.join(appRoot, '.venv', 'Scripts', 'python.exe'),
     path.resolve(appRoot, '..', '..', '.venv', 'Scripts', 'python.exe')
   ];
-  const bundledVenv = venvCandidates.find(candidate => require('node:fs').existsSync(candidate));
-  if (bundledVenv) return bundledVenv;
-
-  // The saved sklearn artifact was created with Python 3.10. Do not let the
-  // Windows `python` alias silently select a newer incompatible installation.
+  const fsSync = require('node:fs');
+  const bundledVenv = venvCandidates.find(candidate =>
+    fsSync.existsSync(candidate)
+  );
+  if (bundledVenv) {
+    console.log('[EEGRT] Using Python:', bundledVenv);
+    return bundledVenv;
+  }
+  if (process.env.EEG_PYTHON && fsSync.existsSync(process.env.EEG_PYTHON)) {
+    return process.env.EEG_PYTHON;
+  }
   if (process.platform === 'win32') {
-    const probe = spawnSync('py', ['-3.10', '-c', 'import sys; print(sys.executable)'], {
-      encoding: 'utf8', windowsHide: true
-    });
-    const executable = probe.status === 0 ? probe.stdout.trim().split(/\r?\n/).pop() : '';
-    if (executable && require('node:fs').existsSync(executable)) return executable;
-    throw new Error('EEGRT requires Python 3.10 for its saved model. Install Python 3.10 or create apps\\EEGRT\\.venv with `py -3.10 -m venv .venv`, install apps\\EEGRT\\requirements.txt there, and restart EEGRT.');
+    const probe = spawnSync(
+      'py',
+      ['-3.10', '-c', 'import sys; print(sys.executable)'],
+      { encoding: 'utf8', windowsHide: true }
+    );
+    const executable = probe.status === 0
+      ? probe.stdout.trim().split(/\r?\n/).pop()
+      : '';
+    if (executable && fsSync.existsSync(executable)) {
+      return executable;
+    }
+    throw new Error(
+      'EEGRT Python environment not found. Create apps\\EEGRT\\venv and install requirements.'
+    );
   }
   return 'python3.10';
 }
+
 
 function runPythonScript(scriptName, args) {
   return new Promise((resolve, reject) => {

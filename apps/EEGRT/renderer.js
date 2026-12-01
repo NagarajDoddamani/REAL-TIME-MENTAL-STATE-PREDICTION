@@ -14,8 +14,11 @@ const ui = {
   refreshSessions: document.getElementById('refreshSessionsButton'),
   start: document.getElementById('startButton'), stop: document.getElementById('stopButton'),
   report: document.getElementById('reportButton'), status: document.getElementById('statusMessage'),
-  sessionList: document.getElementById('sessionList'), eegCanvas: document.getElementById('eegCanvas'),
-  stressCanvas: document.getElementById('stressCanvas'), bandCanvas: document.getElementById('bandCanvas')
+  sessionList: document.getElementById('sessionList'),
+  predictionList: document.getElementById('predictionList'),
+  eegCanvas: document.getElementById('eegCanvas'),
+  stressCanvas: document.getElementById('stressCanvas'),
+  bandCanvas: document.getElementById('bandCanvas')
 };
 
 let streams = [];
