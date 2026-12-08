@@ -408,7 +408,11 @@ function reportFromSaved(record) {
   return { session, summary, predictions: record.predictions || [],
     model_algorithm: session.model_algorithm || 'saved model',
     model: { validation_accuracy: session.model_validation_accuracy ?? null,
-      validation_macro_f1: session.model_validation_macro_f1 ?? null } };
+      validation_macro_f1: session.model_validation_macro_f1 ?? null,
+      validation_method: session.model_validation_method || null,
+      training_participant_count: session.model_training_participant_count ?? null,
+      external_validation: session.model_external_validation ?? false },
+    session_accuracy_available: false };
 }
 
 async function saveReport(report) {

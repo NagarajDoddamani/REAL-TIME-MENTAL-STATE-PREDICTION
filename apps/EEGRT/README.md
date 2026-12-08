@@ -15,7 +15,7 @@ npm start
 ```
 
 `setup_env.ps1` installs the pinned requirements into `apps/EEGRT/.venv` and
-checks that the saved XGBoost artifact loads before the app starts. If the app
+checks that the saved model artifact loads before the app starts. If the app
 reports that XGBoost is missing, close EEGRT, run the setup script, and restart.
 
 Start the EEGStudio LSL Outlet first, then use **Refresh streams**. Select the
@@ -145,16 +145,20 @@ Mitsar before treating predictions as validated. Signal units and whether
 EEGStudio's configured filters affect the LSL signal remain unverified.
 Predictions estimate experimental conditions and are not clinical diagnoses.
 
-EEGRT uses the balanced XGBoost model bundled as `xgboost_stress_model.pkl`;
-the earlier SVM artifact remains available as `stress_model.pkl`. The XGBoost
-metadata and feature schema are bundled separately and are selected by default.
-Its participant-wise leave-one-participant-out evaluation was modest, so treat
-its output as experimental and do not interpret it as a clinical stress measure.
+EEGRT defaults to the fixed equal-weight soft-voting model bundled as
+`soft_voting_stress_model.pkl`. It averages the stress probabilities from
+Logistic Regression, Random Forest, RBF-SVM, and XGBoost. The previous
+`xgboost_stress_model.pkl` and its metadata remain available for rollback.
+On the same balanced 19-participant leave-one-participant-out folds, the blend
+scored 56.75% accuracy and 56.13% macro-F1, versus 55.98% and 54.69% for the
+previous XGBoost model. This is a modest internal cross-validation gain, not
+external validation or a guarantee of live accuracy. The output remains an
+experimental baseline-versus-stress-task estimate, not a clinical diagnosis.
 
 The live trend redraws whenever the model emits a completed-window prediction:
 after the first 4-second window, then once per 2-second step. Between predictions,
 the latest score is held while the live time axis advances. The plotted value is
-the saved XGBoost model's class-1 `predict_proba` output. Class 0 means the dataset's
+the saved model's class-1 `predict_proba` output. Class 0 means the dataset's
 experimental baseline label; it does not establish that a participant is calm.
 Class 1 means the experimental stress-condition label; neither is a clinical
 or directly measured mental state.

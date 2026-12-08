@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $appRoot = $PSScriptRoot
 $venvPython = Join-Path $appRoot '.venv\Scripts\python.exe'
 $requirements = Join-Path $appRoot 'requirements.txt'
-$modelCheck = "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd())); from eeg_pipeline import TrainedModel; m=TrainedModel(Path('xgboost_stress_model.pkl'), Path('xgboost_model_metadata.json'), Path('eeg_config.json')); print('Loaded', m.metadata['model_algorithm'], 'with', len(m.feature_names), 'features')"
+$modelCheck = "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd())); from eeg_pipeline import TrainedModel; m=TrainedModel(Path('soft_voting_stress_model.pkl'), Path('soft_voting_model_metadata.json'), Path('eeg_config.json')); print('Loaded', m.metadata['model_algorithm'], 'with', len(m.feature_names), 'features')"
 
 Push-Location $appRoot
 try {
@@ -17,7 +17,7 @@ try {
     & $venvPython -m pip install -r $requirements
     if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Review pip output above.' }
 
-    Write-Host 'Verifying Python, XGBoost, and the saved XGBoost model...'
+    Write-Host 'Verifying Python, ensemble dependencies, and the saved default model...'
     & $venvPython -c $modelCheck
     if ($LASTEXITCODE -ne 0) { throw 'Model preflight failed. The live app will not predict until this succeeds.' }
 

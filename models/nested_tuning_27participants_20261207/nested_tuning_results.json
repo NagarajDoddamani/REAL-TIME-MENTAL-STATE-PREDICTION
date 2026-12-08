@@ -1,0 +1,422 @@
+{
+  "selection_protocol": "nested participant-group CV: inner GroupKFold selects C by balanced accuracy; outer LeaveOneGroupOut provides OOF estimates",
+  "inner_C_candidates": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "participants": [
+    "abhi_hz_EEG",
+    "ananya_d",
+    "anjali",
+    "anushress_om",
+    "Chaitanya",
+    "Divyansh",
+    "Hema2",
+    "KanavR",
+    "kushal_raga_EEG",
+    "MadanR",
+    "Madhusudhan",
+    "ManojaS",
+    "nandita_raga_EEG",
+    "neha_raga_EEG",
+    "NithinG",
+    "prateek_om_EEG",
+    "PrathamS",
+    "ram_om_EEG",
+    "ravindra",
+    "RukminiOm",
+    "shreeshK",
+    "shreyansh_hz_EEG",
+    "ShreyaPRaga",
+    "SnehalShetty",
+    "sumangala_om_EEG",
+    "vasavi_naik",
+    "vedanth_hz_EEG"
+  ],
+  "participant_count": 27,
+  "balanced_window_count": 2332,
+  "class_counts": {
+    "0": 1166,
+    "1": 1166
+  },
+  "profiles": {
+    "all_304_features": {
+      "feature_count": 304,
+      "pooled_out_of_fold": {
+        "accuracy": 0.5711835334476844,
+        "precision_macro": 0.5723173720707795,
+        "recall_macro": 0.5711835334476845,
+        "f1_macro": 0.5694961036812882,
+        "balanced_accuracy": 0.5711835334476845,
+        "roc_auc": 0.5699923357331365,
+        "confusion_matrix": [
+          [
+            739,
+            427
+          ],
+          [
+            573,
+            593
+          ]
+        ],
+        "classification_report": {
+          "0": {
+            "precision": 0.5632621951219512,
+            "recall": 0.6337907375643225,
+            "f1-score": 0.5964487489911219,
+            "support": 1166.0
+          },
+          "1": {
+            "precision": 0.5813725490196079,
+            "recall": 0.5085763293310464,
+            "f1-score": 0.5425434583714547,
+            "support": 1166.0
+          },
+          "accuracy": 0.5711835334476844,
+          "macro avg": {
+            "precision": 0.5723173720707795,
+            "recall": 0.5711835334476845,
+            "f1-score": 0.5694961036812882,
+            "support": 2332.0
+          },
+          "weighted avg": {
+            "precision": 0.5723173720707795,
+            "recall": 0.5711835334476844,
+            "f1-score": 0.5694961036812882,
+            "support": 2332.0
+          }
+        }
+      },
+      "mean_participant_accuracy": 0.5661227359786671,
+      "mean_participant_macro_f1": 0.478446298826364,
+      "per_participant": [
+        {
+          "participant_id": "abhi_hz_EEG",
+          "accuracy": 0.5394736842105263,
+          "macro_f1": 0.5387549852609675
+        },
+        {
+          "participant_id": "ananya_d",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "anjali",
+          "accuracy": 0.775,
+          "macro_f1": 0.7630019749835418
+        },
+        {
+          "participant_id": "anushress_om",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "Chaitanya",
+          "accuracy": 0.5172413793103449,
+          "macro_f1": 0.3705426356589147
+        },
+        {
+          "participant_id": "Divyansh",
+          "accuracy": 0.8235294117647058,
+          "macro_f1": 0.8178571428571428
+        },
+        {
+          "participant_id": "Hema2",
+          "accuracy": 0.6627906976744186,
+          "macro_f1": 0.6571821305841924
+        },
+        {
+          "participant_id": "KanavR",
+          "accuracy": 0.6896551724137931,
+          "macro_f1": 0.6862980769230769
+        },
+        {
+          "participant_id": "kushal_raga_EEG",
+          "accuracy": 0.525,
+          "macro_f1": 0.4550235041032587
+        },
+        {
+          "participant_id": "MadanR",
+          "accuracy": 0.5357142857142857,
+          "macro_f1": 0.43125
+        },
+        {
+          "participant_id": "Madhusudhan",
+          "accuracy": 0.42857142857142855,
+          "macro_f1": 0.3450292397660819
+        },
+        {
+          "participant_id": "ManojaS",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "nandita_raga_EEG",
+          "accuracy": 0.5416666666666666,
+          "macro_f1": 0.4197802197802198
+        },
+        {
+          "participant_id": "neha_raga_EEG",
+          "accuracy": 0.6311475409836066,
+          "macro_f1": 0.6269113149847094
+        },
+        {
+          "participant_id": "NithinG",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "prateek_om_EEG",
+          "accuracy": 0.9152542372881356,
+          "macro_f1": 0.9150345622119815
+        },
+        {
+          "participant_id": "PrathamS",
+          "accuracy": 0.5,
+          "macro_f1": 0.5
+        },
+        {
+          "participant_id": "ram_om_EEG",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "ravindra",
+          "accuracy": 0.5,
+          "macro_f1": 0.3816425120772947
+        },
+        {
+          "participant_id": "RukminiOm",
+          "accuracy": 0.5083333333333333,
+          "macro_f1": 0.37758241758241756
+        },
+        {
+          "participant_id": "shreeshK",
+          "accuracy": 0.5806451612903226,
+          "macro_f1": 0.4911616161616162
+        },
+        {
+          "participant_id": "shreyansh_hz_EEG",
+          "accuracy": 0.5083333333333333,
+          "macro_f1": 0.41924370437207775
+        },
+        {
+          "participant_id": "ShreyaPRaga",
+          "accuracy": 0.4528301886792453,
+          "macro_f1": 0.3900793650793651
+        },
+        {
+          "participant_id": "SnehalShetty",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "sumangala_om_EEG",
+          "accuracy": 0.6916666666666667,
+          "macro_f1": 0.6837381579884607
+        },
+        {
+          "participant_id": "vasavi_naik",
+          "accuracy": 0.4830508474576271,
+          "macro_f1": 0.32571428571428573
+        },
+        {
+          "participant_id": "vedanth_hz_EEG",
+          "accuracy": 0.47540983606557374,
+          "macro_f1": 0.32222222222222224
+        }
+      ]
+    },
+    "relative_spectrum_114_features": {
+      "feature_count": 114,
+      "pooled_out_of_fold": {
+        "accuracy": 0.5343053173241853,
+        "precision_macro": 0.5346725584244504,
+        "recall_macro": 0.5343053173241853,
+        "f1_macro": 0.5330689196404603,
+        "balanced_accuracy": 0.5343053173241853,
+        "roc_auc": 0.5868489418604309,
+        "confusion_matrix": [
+          [
+            683,
+            483
+          ],
+          [
+            603,
+            563
+          ]
+        ],
+        "classification_report": {
+          "0": {
+            "precision": 0.531104199066874,
+            "recall": 0.5857632933104632,
+            "f1-score": 0.5570962479608483,
+            "support": 1166.0
+          },
+          "1": {
+            "precision": 0.5382409177820268,
+            "recall": 0.48284734133790735,
+            "f1-score": 0.5090415913200723,
+            "support": 1166.0
+          },
+          "accuracy": 0.5343053173241853,
+          "macro avg": {
+            "precision": 0.5346725584244504,
+            "recall": 0.5343053173241853,
+            "f1-score": 0.5330689196404603,
+            "support": 2332.0
+          },
+          "weighted avg": {
+            "precision": 0.5346725584244504,
+            "recall": 0.5343053173241853,
+            "f1-score": 0.5330689196404603,
+            "support": 2332.0
+          }
+        }
+      },
+      "mean_participant_accuracy": 0.544895457878252,
+      "mean_participant_macro_f1": 0.49288874059966736,
+      "per_participant": [
+        {
+          "participant_id": "abhi_hz_EEG",
+          "accuracy": 0.39473684210526316,
+          "macro_f1": 0.37926136363636365
+        },
+        {
+          "participant_id": "ananya_d",
+          "accuracy": 0.5227272727272727,
+          "macro_f1": 0.38193979933110367
+        },
+        {
+          "participant_id": "anjali",
+          "accuracy": 0.65,
+          "macro_f1": 0.6419437340153453
+        },
+        {
+          "participant_id": "anushress_om",
+          "accuracy": 0.3728813559322034,
+          "macro_f1": 0.30852074754513775
+        },
+        {
+          "participant_id": "Chaitanya",
+          "accuracy": 0.5862068965517241,
+          "macro_f1": 0.5007173601147776
+        },
+        {
+          "participant_id": "Divyansh",
+          "accuracy": 0.47058823529411764,
+          "macro_f1": 0.43956043956043955
+        },
+        {
+          "participant_id": "Hema2",
+          "accuracy": 0.5348837209302325,
+          "macro_f1": 0.4064872325741891
+        },
+        {
+          "participant_id": "KanavR",
+          "accuracy": 0.6379310344827587,
+          "macro_f1": 0.6352201257861635
+        },
+        {
+          "participant_id": "kushal_raga_EEG",
+          "accuracy": 0.6166666666666667,
+          "macro_f1": 0.6097285067873304
+        },
+        {
+          "participant_id": "MadanR",
+          "accuracy": 0.4107142857142857,
+          "macro_f1": 0.4105263157894737
+        },
+        {
+          "participant_id": "Madhusudhan",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "ManojaS",
+          "accuracy": 0.5,
+          "macro_f1": 0.3333333333333333
+        },
+        {
+          "participant_id": "nandita_raga_EEG",
+          "accuracy": 0.44166666666666665,
+          "macro_f1": 0.3594135925424269
+        },
+        {
+          "participant_id": "neha_raga_EEG",
+          "accuracy": 0.5983606557377049,
+          "macro_f1": 0.5776757329565525
+        },
+        {
+          "participant_id": "NithinG",
+          "accuracy": 0.5925925925925926,
+          "macro_f1": 0.5834502103786816
+        },
+        {
+          "participant_id": "prateek_om_EEG",
+          "accuracy": 0.8728813559322034,
+          "macro_f1": 0.8721375424402225
+        },
+        {
+          "participant_id": "PrathamS",
+          "accuracy": 0.75,
+          "macro_f1": 0.7333333333333334
+        },
+        {
+          "participant_id": "ram_om_EEG",
+          "accuracy": 0.484375,
+          "macro_f1": 0.33917396745932415
+        },
+        {
+          "participant_id": "ravindra",
+          "accuracy": 0.578125,
+          "macro_f1": 0.5272229822161423
+        },
+        {
+          "participant_id": "RukminiOm",
+          "accuracy": 0.425,
+          "macro_f1": 0.3715370018975332
+        },
+        {
+          "participant_id": "shreeshK",
+          "accuracy": 0.8225806451612904,
+          "macro_f1": 0.8168143969916734
+        },
+        {
+          "participant_id": "shreyansh_hz_EEG",
+          "accuracy": 0.275,
+          "macro_f1": 0.2663902747523013
+        },
+        {
+          "participant_id": "ShreyaPRaga",
+          "accuracy": 0.7641509433962265,
+          "macro_f1": 0.7563218390804598
+        },
+        {
+          "participant_id": "SnehalShetty",
+          "accuracy": 0.5526315789473685,
+          "macro_f1": 0.4406926406926407
+        },
+        {
+          "participant_id": "sumangala_om_EEG",
+          "accuracy": 0.44166666666666665,
+          "macro_f1": 0.43023173410814264
+        },
+        {
+          "participant_id": "vasavi_naik",
+          "accuracy": 0.4322033898305085,
+          "macro_f1": 0.37029072082835524
+        },
+        {
+          "participant_id": "vedanth_hz_EEG",
+          "accuracy": 0.48360655737704916,
+          "macro_f1": 0.48273773470623865
+        }
+      ]
+    }
+  },
+  "warning": "internal nested estimates; no external cohort, no clinical validation"
+}

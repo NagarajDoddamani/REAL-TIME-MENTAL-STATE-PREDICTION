@@ -15,8 +15,9 @@ from typing import Any
 
 import numpy as np
 from sklearn import metrics
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -86,6 +87,18 @@ def model_factories() -> dict[str, Any]:
             ("scaler", StandardScaler()),
             ("classifier", SVC(C=1.0, kernel="rbf", gamma="scale", class_weight="balanced", probability=True, random_state=42)),
         ]),
+        # A compact, regularized multilayer perceptron gives us a neural
+        # classifier baseline without pretending that a small window table
+        # supports an unconstrained deep raw-signal network.
+        "mlp_neural_net": lambda: Pipeline([
+            ("scaler", StandardScaler()),
+            ("classifier", MLPClassifier(
+                hidden_layer_sizes=(32, 16), activation="relu", solver="adam",
+                alpha=0.01, batch_size=128, learning_rate_init=0.001,
+                max_iter=350, early_stopping=True, validation_fraction=0.15,
+                n_iter_no_change=12, random_state=42,
+            )),
+        ]),
     }
     if importlib.util.find_spec("xgboost") is not None:
         from xgboost import XGBClassifier
@@ -93,6 +106,13 @@ def model_factories() -> dict[str, Any]:
             n_estimators=300, max_depth=4, learning_rate=0.05,
             subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,
             eval_metric="logloss", random_state=42, n_jobs=-1,
+        )
+        # Fixed equal-weight soft voting keeps the blend prespecified; it does
+        # not tune weights against the held-out participants' labels.
+        base_factories = list(factories.items())
+        factories["soft_voting_ensemble"] = lambda: VotingClassifier(
+            estimators=[(name, factory()) for name, factory in base_factories],
+            voting="soft", weights=None, n_jobs=1,
         )
     return factories
 
@@ -167,7 +187,13 @@ def evaluate_loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
     comparison: dict[str, Any] = {}
     fold_rows: list[dict[str, Any]] = []
     prediction_rows: list[dict[str, Any]] = []
+    oof_scores_by_model: dict[str, np.ndarray] = {}
     for model_name, factory in factories.items():
+        if model_name == "soft_voting_ensemble":
+            # Each base model's probabilities below come from the same outer
+            # participant fold, so averaging them gives the exact fixed blend
+            # without fitting the base estimators a second time per fold.
+            continue
         oof_y = np.full(len(y), -1, dtype=int)
         oof_score = np.full(len(y), np.nan, dtype=float)
         participant_metrics: dict[str, Any] = {}
@@ -195,6 +221,7 @@ def evaluate_loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
 
         if np.any(oof_y < 0) or not np.isfinite(oof_score).all():
             raise RuntimeError(f"{model_name}: failed to produce one out-of-fold result per window")
+        oof_scores_by_model[model_name] = oof_score.copy()
         pooled = metric_bundle(y, oof_y, oof_score)
         mean_participant_f1 = float(np.mean([m["f1_macro"] for m in participant_metrics.values()]))
         comparison[model_name] = {
@@ -212,13 +239,53 @@ def evaluate_loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray,
                 "true_label": int(y[index]), "predicted_label": int(oof_y[index]),
                 "probability_stress": float(oof_score[index]),
             })
+
+    if "soft_voting_ensemble" in factories:
+        base_names = [name for name in factories if name != "soft_voting_ensemble"]
+        missing = [name for name in base_names if name not in oof_scores_by_model]
+        if missing:
+            raise RuntimeError("soft-voting ensemble is missing base-model fold predictions: " + ", ".join(missing))
+        # Uniform soft vote: mean P(stress) across all fold-local models.
+        oof_score = np.mean(np.column_stack([oof_scores_by_model[name] for name in base_names]), axis=1)
+        # VotingClassifier chooses the class with the larger averaged
+        # probability; ties resolve to the first class (baseline / 0).
+        oof_y = (oof_score > 0.5).astype(int)
+        participant_metrics = {}
+        for fold_index, held_out in enumerate(participant_ids, start=1):
+            test_mask = groups == held_out
+            fold_metrics = metric_bundle(y[test_mask], oof_y[test_mask], oof_score[test_mask])
+            participant_metrics[held_out] = fold_metrics
+            fold_rows.append({"model": "soft_voting_ensemble", "fold": fold_index,
+                              "held_out_participant": held_out, "window_count": int(np.sum(test_mask)),
+                              **{k: v for k, v in fold_metrics.items()
+                                 if k not in {"confusion_matrix", "classification_report"}},
+                              "confusion_matrix": json.dumps(fold_metrics["confusion_matrix"])})
+        pooled = metric_bundle(y, oof_y, oof_score)
+        comparison["soft_voting_ensemble"] = {
+            "pooled_out_of_fold": pooled,
+            "mean_participant_macro_f1": float(np.mean([m["f1_macro"] for m in participant_metrics.values()])),
+            "mean_participant_accuracy": float(np.mean([m["accuracy"] for m in participant_metrics.values()])),
+            "per_participant": participant_metrics,
+            "fold_count": len(participant_ids),
+            "base_models": base_names,
+            "voting": "soft, uniform probability average",
+        }
+        for index, row in enumerate(feature_rows):
+            prediction_rows.append({
+                "model": "soft_voting_ensemble", "participant_id": row["participant_id"],
+                "condition": row["condition"], "start_sample_index": row["start_sample_index"],
+                "end_sample_index_exclusive": row["end_sample_index_exclusive"],
+                "true_label": int(y[index]), "predicted_label": int(oof_y[index]),
+                "probability_stress": float(oof_score[index]),
+            })
     return comparison, fold_rows, prediction_rows
 
 
 def train(features_path: Path, config_path: Path, marker_report_path: Path,
           window_index_path: Path, feature_manifest_path: Path,
           output_dir: Path, overwrite: bool = False,
-          balance_per_participant: bool = False, balance_seed: int = 42) -> dict[str, Any]:
+          balance_per_participant: bool = False, balance_seed: int = 42,
+          force_soft_voting_ensemble: bool = False) -> dict[str, Any]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
     manifest = json.loads(feature_manifest_path.read_text(encoding="utf-8"))
     sampling_frequency_status = str(manifest.get("sampling_frequency_status") or "")
@@ -257,12 +324,19 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
     post_balance_class_counts = {str(label): int(np.sum(y == label)) for label in LABELS}
 
     factories = model_factories()
+    if force_soft_voting_ensemble and "soft_voting_ensemble" not in factories:
+        raise ValueError("the configured all-model ensemble requires XGBoost to be installed")
     comparison, fold_rows, prediction_rows = evaluate_loso(X, y, groups, feature_rows, factories)
-    selected_name = max(comparison, key=lambda name: (
-        comparison[name]["mean_participant_macro_f1"],
-        comparison[name]["pooled_out_of_fold"]["f1_macro"],
-        comparison[name]["pooled_out_of_fold"]["balanced_accuracy"],
-    ))
+    if force_soft_voting_ensemble:
+        selected_name = "soft_voting_ensemble"
+        selection_rule = "predeclared equal-weight soft-voting ensemble; weights fixed before LOSO evaluation"
+    else:
+        selected_name = max(comparison, key=lambda name: (
+            comparison[name]["mean_participant_macro_f1"],
+            comparison[name]["pooled_out_of_fold"]["f1_macro"],
+            comparison[name]["pooled_out_of_fold"]["balanced_accuracy"],
+        ))
+        selection_rule = "highest mean participant-level macro F1 among evaluated LOSO candidates"
     final_model = factories[selected_name]()
     final_model.fit(X, y)
 
@@ -278,16 +352,21 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
     evaluation_dir.mkdir(parents=True, exist_ok=True)
 
     import joblib
-    from sklearn.metrics import ConfusionMatrixDisplay
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    try:
+        from sklearn.metrics import ConfusionMatrixDisplay
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        # Numerical evaluation and model artifacts do not depend on plotting.
+        ConfusionMatrixDisplay = None
+        plt = None
 
     model_path = output_dir / "stress_model.pkl"
     joblib.dump(final_model, model_path)
     (output_dir / "feature_names.json").write_text(json.dumps(feature_names, indent=2), encoding="utf-8")
     (evaluation_dir / "model_comparison.json").write_text(json.dumps({
-        "selection_metric": "mean participant-level macro F1 from LOSO out-of-fold predictions",
+        "selection_metric": selection_rule,
         "selected_model": selected_name,
         "models": comparison,
         "xgboost_available": "xgboost" in factories,
@@ -299,6 +378,8 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "balance_seed": int(balance_seed) if balance_per_participant else None,
         "pre_balance_window_count": unbalanced_window_count,
         "pre_balance_class_window_counts": pre_balance_class_counts,
+        "ensemble_policy": ("uniform soft voting over all available base classifiers"
+                            if force_soft_voting_ensemble else None),
     }, indent=2, allow_nan=False), encoding="utf-8")
     _write_rows(evaluation_dir / "cross_validation_results.csv", fold_rows)
     _write_rows(evaluation_dir / "out_of_fold_predictions.csv", prediction_rows)
@@ -318,22 +399,30 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "per_participant": {pid: result["classification_report"]
                             for pid, result in comparison[selected_name]["per_participant"].items()},
     }, indent=2, allow_nan=False), encoding="utf-8")
-    figure, axis = plt.subplots(figsize=(6, 5))
-    ConfusionMatrixDisplay(np.asarray(selected_oof["confusion_matrix"]), display_labels=["baseline", "stress"]).plot(
-        ax=axis, values_format="d", colorbar=False,
-    )
-    axis.set_title(f"{selected_name}: pooled LOSO out-of-fold predictions")
-    figure.tight_layout()
-    figure.savefig(evaluation_dir / "confusion_matrix.png", dpi=160)
-    plt.close(figure)
+    confusion_plot_path = None
+    if plt is not None and ConfusionMatrixDisplay is not None:
+        figure, axis = plt.subplots(figsize=(6, 5))
+        ConfusionMatrixDisplay(np.asarray(selected_oof["confusion_matrix"]), display_labels=["baseline", "stress"]).plot(
+            ax=axis, values_format="d", colorbar=False,
+        )
+        axis.set_title(f"{selected_name}: pooled LOSO out-of-fold predictions")
+        figure.tight_layout()
+        confusion_plot = evaluation_dir / "confusion_matrix.png"
+        figure.savefig(confusion_plot, dpi=160)
+        plt.close(figure)
+        confusion_plot_path = str(confusion_plot)
 
-    try:
-        package_names = ["numpy", "scipy", "scikit-learn", "joblib", "matplotlib"]
-        if selected_name == "xgboost":
-            package_names.append("xgboost")
-        package_versions = {name: importlib.metadata.version(name) for name in package_names}
-    except importlib.metadata.PackageNotFoundError:
-        package_versions = {}
+    package_names = ["numpy", "scipy", "scikit-learn", "joblib", "matplotlib"]
+    if selected_name in {"xgboost", "soft_voting_ensemble"}:
+        package_names.append("xgboost")
+    package_versions = {}
+    for name in package_names:
+        try:
+            package_versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            # Matplotlib is optional; missing plotting must not erase model
+            # runtime provenance for the installed inference libraries.
+            continue
     participant_ids = sorted(set(groups.tolist()), key=str.casefold)
     metadata = {
         "model_algorithm": selected_name,
@@ -355,8 +444,21 @@ def train(features_path: Path, config_path: Path, marker_report_path: Path,
         "participant_count": len(participant_ids),
         "training_participant_ids": participant_ids,
         "validation_method": "Leave-One-Participant-Out cross-validation; same folds used for model comparison",
-        "selection_metric": "mean participant-level macro F1",
+        "selection_metric": ("fixed equal-weight soft-voting ensemble" if force_soft_voting_ensemble
+                             else "mean participant-level macro F1"),
+        "model_selection_rule": selection_rule,
+        "ensemble_policy": ({
+            "type": "uniform soft voting",
+            "base_models": [name for name in factories if name != "soft_voting_ensemble"],
+            "weights": [1] * sum(name != "soft_voting_ensemble" for name in factories),
+            "probabilities_averaged": True,
+            "weights_tuned_on_held_out_data": False,
+        } if force_soft_voting_ensemble else None),
+        "training_features_path": str(features_path),
+        "training_manifest_path": str(feature_manifest_path),
+        "marker_validation_evidence_path": str(marker_report_path),
         "selected_model_cv_metrics": selected_oof,
+        "confusion_matrix_plot_path": confusion_plot_path,
         "all_model_cv_metrics": comparison,
         "class_window_counts": {str(label): int(np.sum(y == label)) for label in LABELS},
         "balance_policy": ("within-participant deterministic undersampling to equal baseline/stress window counts"
@@ -407,14 +509,17 @@ def main() -> int:
                         help="undersample each participant to equal baseline/stress window counts before LOSO")
     parser.add_argument("--balance-seed", type=int, default=42,
                         help="random seed for deterministic per-participant undersampling")
+    parser.add_argument("--force-soft-voting-ensemble", action="store_true",
+                        help="select the uniform soft-voting blend of all available base models")
     args = parser.parse_args()
     try:
         metadata = train(args.features, args.config, args.marker_report, args.window_index,
                          args.feature_manifest, args.output_dir, args.overwrite,
-                         args.balance_per_participant, args.balance_seed)
+                         args.balance_per_participant, args.balance_seed,
+                         args.force_soft_voting_ensemble)
     except (OSError, ValueError, KeyError, ImportError, TypeError) as exc:
         parser.exit(2, f"Training stopped: {exc}\n")
-    print(f"Selected {metadata['model_algorithm']} by mean participant macro F1; "
+    print(f"Selected {metadata['model_algorithm']} using {metadata['model_selection_rule']}; "
           f"LOSO participants={metadata['participant_count']}; model={metadata['model_path']}")
     print("XGBoost was not included because the xgboost package is not installed." if "xgboost" not in metadata["candidate_algorithms"] else "XGBoost included in LOSO comparison.")
     return 0

@@ -1,0 +1,2474 @@
+{
+  "markers": [
+    "Baseline_start",
+    "Baseline_end",
+    "stress_start",
+    "stress_end"
+  ],
+  "participants": [
+    {
+      "participant_id": "260902_000147_EEG",
+      "source_filename": "260902_000147_EEG.csv",
+      "total_rows": 44314,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing Baseline_end",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "260902_000148_EEG",
+      "source_filename": "260902_000148_EEG.csv",
+      "total_rows": 21256,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing Baseline_end",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "260902_000150_EEG",
+      "source_filename": "260902_000150_EEG.csv",
+      "total_rows": 6530,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2250,
+            "timestamp": "15:52:32.457",
+            "raw_text": "15:52:32.457 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_end",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "aarya",
+      "source_filename": "aarya.csv",
+      "total_rows": 148006,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "14:52:51.057",
+            "raw_text": "14:52:51.057 Baseline_start",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 26064,
+            "timestamp": "14:53:43.178",
+            "raw_text": "14:53:43.178 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 41338,
+            "timestamp": "14:54:13.729",
+            "raw_text": "14:54:13.729 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 48844,
+            "timestamp": "14:54:28.741",
+            "raw_text": "14:54:28.741 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 92160,
+            "timestamp": "14:55:55.377",
+            "raw_text": "14:55:55.377 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "stress": {
+          "start_sample_index": 48842,
+          "end_sample_index": 92158
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate Baseline_start at source lines [2, 26064]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "abhi_base_EEG",
+      "source_filename": "abhi_base_EEG.csv",
+      "total_rows": 11708,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "15:13:46.029",
+            "raw_text": "15:13:46.029 Baseline_end",
+            "field_name": "__overflow_2"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "abhi_hz_EEG",
+      "source_filename": "abhi_hz_EEG.csv",
+      "total_rows": 173880,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2322,
+            "timestamp": "15:11:22.633",
+            "raw_text": "15:11:22.633 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 42128,
+            "timestamp": "15:13:46.029",
+            "raw_text": "15:13:46.029 Baseline_end",
+            "field_name": "__overflow_2"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 53836,
+            "timestamp": "15:14:09.494",
+            "raw_text": "15:14:09.494 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 110442,
+            "timestamp": "15:16:58.452",
+            "raw_text": "15:16:58.452 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2320,
+          "end_sample_index": 42126
+        },
+        "stress": {
+          "start_sample_index": 53834,
+          "end_sample_index": 110440
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ananya_d",
+      "source_filename": "ananya_d.csv",
+      "total_rows": 152680,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 7782,
+            "timestamp": "14:40:16.716",
+            "raw_text": "14:40:16.716 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 30832,
+            "timestamp": "14:41:02.756",
+            "raw_text": "14:41:02.756 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 57232,
+            "timestamp": "14:41:55.615",
+            "raw_text": "14:41:55.615 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 101334,
+            "timestamp": "14:43:23.766",
+            "raw_text": "14:43:23.766 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 7780,
+          "end_sample_index": 30830
+        },
+        "stress": {
+          "start_sample_index": 57230,
+          "end_sample_index": 101332
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "anjali",
+      "source_filename": "anjali.csv",
+      "total_rows": 203936,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 13974,
+            "timestamp": "10:31:11.906",
+            "raw_text": "10:31:11.906 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 75576,
+            "timestamp": "10:33:15.123",
+            "raw_text": "10:33:15.123 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 78490,
+            "timestamp": "10:33:20.951",
+            "raw_text": "10:33:20.951 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 142380,
+            "timestamp": "10:35:28.726",
+            "raw_text": "10:35:28.726 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 13972,
+          "end_sample_index": 75574
+        },
+        "stress": {
+          "start_sample_index": 78488,
+          "end_sample_index": 142378
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "anushress_om",
+      "source_filename": "anushress_om.csv",
+      "total_rows": 191550,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "10:40:53.962",
+            "raw_text": "10:40:53.962 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 60824,
+            "timestamp": "10:42:55.618",
+            "raw_text": "10:42:55.618 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 61972,
+            "timestamp": "10:42:57.914",
+            "raw_text": "10:42:57.914 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 127770,
+            "timestamp": "10:45:09.521",
+            "raw_text": "10:45:09.521 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 0,
+          "end_sample_index": 60822
+        },
+        "stress": {
+          "start_sample_index": 61970,
+          "end_sample_index": 127768
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Chaitanya",
+      "source_filename": "Chaitanya.csv",
+      "total_rows": 163310,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2250,
+            "timestamp": "15:15:57.792",
+            "raw_text": "15:15:57.792 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 32588,
+            "timestamp": "15:16:58.402",
+            "raw_text": "15:16:58.402 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 34232,
+            "timestamp": "15:17:01.690",
+            "raw_text": "15:17:01.690 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 108884,
+            "timestamp": "15:19:31.010",
+            "raw_text": "15:19:31.010 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2248,
+          "end_sample_index": 32586
+        },
+        "stress": {
+          "start_sample_index": 34230,
+          "end_sample_index": 108882
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Divyansh",
+      "source_filename": "Divyansh.csv",
+      "total_rows": 205002,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2198,
+            "timestamp": "15:05:52.259",
+            "raw_text": "15:05:52.259 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 20562,
+            "timestamp": "15:06:28.993",
+            "raw_text": "15:06:28.993 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 25354,
+            "timestamp": "15:06:38.577",
+            "raw_text": "15:06:38.577 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 149356,
+            "timestamp": "15:10:46.579",
+            "raw_text": "15:10:46.579 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2196,
+          "end_sample_index": 20560
+        },
+        "stress": {
+          "start_sample_index": 25352,
+          "end_sample_index": 149354
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Hema2",
+      "source_filename": "Hema2.csv",
+      "total_rows": 157680,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 5614,
+            "timestamp": "15:32:53.334",
+            "raw_text": "15:32:53.334 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 64676,
+            "timestamp": "15:34:51.526",
+            "raw_text": "15:34:51.526 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 66420,
+            "timestamp": "15:34:55.014",
+            "raw_text": "15:34:55.014 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 110870,
+            "timestamp": "15:36:23.853",
+            "raw_text": "15:36:23.853 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 5612,
+          "end_sample_index": 64674
+        },
+        "stress": {
+          "start_sample_index": 66418,
+          "end_sample_index": 110868
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Hema_sunkad",
+      "source_filename": "Hema_sunkad.csv",
+      "total_rows": 78176,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [],
+        "stress_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:09:58.032",
+            "raw_text": "11:09:58.032 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing Baseline_end",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Herabase_EEG",
+      "source_filename": "Herabase_EEG.csv",
+      "total_rows": 4254,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "13:32:31.703",
+            "raw_text": "13:32:31.703 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Heraraga_EEG",
+      "source_filename": "Heraraga_EEG.csv",
+      "total_rows": 192834,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 4948,
+            "timestamp": "13:30:41.999",
+            "raw_text": "13:30:41.999 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 59800,
+            "timestamp": "13:32:31.703",
+            "raw_text": "13:32:31.703 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64684,
+            "timestamp": "13:32:41.474",
+            "raw_text": "13:32:41.474 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 64054,
+            "timestamp": "13:32:40.214",
+            "raw_text": "13:32:40.214 stress_end",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 131722,
+            "timestamp": "13:34:55.608",
+            "raw_text": "13:34:55.608 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 4946,
+          "end_sample_index": 59798
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate stress_end at source lines [64054, 131722]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "KanavR",
+      "source_filename": "KanavR.csv",
+      "total_rows": 126162,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2298,
+            "timestamp": "13:17:28.389",
+            "raw_text": "13:17:28.389 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 32426,
+            "timestamp": "13:18:28.660",
+            "raw_text": "13:18:28.660 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 41020,
+            "timestamp": "13:18:45.795",
+            "raw_text": "13:18:45.795 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 79138,
+            "timestamp": "13:20:02.025",
+            "raw_text": "13:20:02.025 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2296,
+          "end_sample_index": 32424
+        },
+        "stress": {
+          "start_sample_index": 41018,
+          "end_sample_index": 79136
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "kushal_base_EEG",
+      "source_filename": "kushal_base_EEG.csv",
+      "total_rows": 778,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "15:32:54.352",
+            "raw_text": "15:32:54.352 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "kushal_raga_EEG",
+      "source_filename": "kushal_raga_EEG.csv",
+      "total_rows": 189340,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1808,
+            "timestamp": "15:30:49.824",
+            "raw_text": "15:30:49.824 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 64086,
+            "timestamp": "15:32:54.352",
+            "raw_text": "15:32:54.352 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64864,
+            "timestamp": "15:32:55.908",
+            "raw_text": "15:32:55.908 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 126126,
+            "timestamp": "15:34:58.417",
+            "raw_text": "15:34:58.417 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1806,
+          "end_sample_index": 64084
+        },
+        "stress": {
+          "start_sample_index": 64862,
+          "end_sample_index": 126124
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "MadanR",
+      "source_filename": "MadanR.csv",
+      "total_rows": 118780,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1590,
+            "timestamp": "13:58:09.265",
+            "raw_text": "13:58:09.265 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 31372,
+            "timestamp": "13:59:08.823",
+            "raw_text": "13:59:08.823 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 42648,
+            "timestamp": "13:59:31.383",
+            "raw_text": "13:59:31.383 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 89494,
+            "timestamp": "14:01:05.072",
+            "raw_text": "14:01:05.072 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1588,
+          "end_sample_index": 31370
+        },
+        "stress": {
+          "start_sample_index": 42646,
+          "end_sample_index": 89492
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Madhusudhan",
+      "source_filename": "Madhusudhan.csv",
+      "total_rows": 185456,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2538,
+            "timestamp": "12:24:06.900",
+            "raw_text": "12:24:06.900 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 17904,
+            "timestamp": "12:24:37.579",
+            "raw_text": "12:24:37.579 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 37016,
+            "timestamp": "12:25:15.858",
+            "raw_text": "12:25:15.858 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 114698,
+            "timestamp": "12:27:51.174",
+            "raw_text": "12:27:51.174 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2536,
+          "end_sample_index": 17902
+        },
+        "stress": {
+          "start_sample_index": 37014,
+          "end_sample_index": 114696
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ManojaS",
+      "source_filename": "ManojaS.csv",
+      "total_rows": 151412,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 4630,
+            "timestamp": "12:49:58.209",
+            "raw_text": "12:49:58.209 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 33610,
+            "timestamp": "12:50:56.121",
+            "raw_text": "12:50:56.121 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 39548,
+            "timestamp": "12:51:07.997",
+            "raw_text": "12:51:07.997 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 84692,
+            "timestamp": "12:52:38.290",
+            "raw_text": "12:52:38.290 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 4628,
+          "end_sample_index": 33608
+        },
+        "stress": {
+          "start_sample_index": 39546,
+          "end_sample_index": 84690
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Meghamam",
+      "source_filename": "Meghamam.csv",
+      "total_rows": 125736,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 71868,
+            "timestamp": "16:41:07.907",
+            "raw_text": "16:41:07.907 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "nandita_baseline_EEG",
+      "source_filename": "nandita_baseline_EEG.csv",
+      "total_rows": 2044,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "13:20:01.578",
+            "raw_text": "13:20:01.578 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "nandita_raga_EEG",
+      "source_filename": "nandita_raga_EEG.csv",
+      "total_rows": 177854,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2610,
+            "timestamp": "13:17:57.787",
+            "raw_text": "13:17:57.787 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 64528,
+            "timestamp": "13:20:01.578",
+            "raw_text": "13:20:01.578 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 66572,
+            "timestamp": "13:20:05.666",
+            "raw_text": "13:20:05.666 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 130692,
+            "timestamp": "13:22:13.907",
+            "raw_text": "13:22:13.907 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2608,
+          "end_sample_index": 64526
+        },
+        "stress": {
+          "start_sample_index": 66570,
+          "end_sample_index": 130690
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "neha_baseline_EEG",
+      "source_filename": "neha_baseline_EEG.csv",
+      "total_rows": 1050,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "13:06:42.283",
+            "raw_text": "13:06:42.283 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "neha_raga_EEG",
+      "source_filename": "neha_raga_EEG.csv",
+      "total_rows": 224202,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2496,
+            "timestamp": "13:04:37.566",
+            "raw_text": "13:04:37.566 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 64854,
+            "timestamp": "13:06:42.283",
+            "raw_text": "13:06:42.283 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 65904,
+            "timestamp": "13:06:44.383",
+            "raw_text": "13:06:44.383 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 153222,
+            "timestamp": "13:09:39.027",
+            "raw_text": "13:09:39.027 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2494,
+          "end_sample_index": 64852
+        },
+        "stress": {
+          "start_sample_index": 65902,
+          "end_sample_index": 153220
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Nikita_halli",
+      "source_filename": "Nikita_halli.csv",
+      "total_rows": 69018,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [],
+        "stress_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "12:10:44.207",
+            "raw_text": "12:10:44.207 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing Baseline_end",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "NithinG",
+      "source_filename": "NithinG.csv",
+      "total_rows": 123120,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1640,
+            "timestamp": "13:38:03.214",
+            "raw_text": "13:38:03.214 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 29780,
+            "timestamp": "13:38:59.465",
+            "raw_text": "13:38:59.465 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 32274,
+            "timestamp": "13:39:04.432",
+            "raw_text": "13:39:04.432 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 73974,
+            "timestamp": "13:40:27.846",
+            "raw_text": "13:40:27.846 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1638,
+          "end_sample_index": 29778
+        },
+        "stress": {
+          "start_sample_index": 32272,
+          "end_sample_index": 73972
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "parthana_baseline",
+      "source_filename": "parthana_baseline.csv",
+      "total_rows": 5478,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:16:36.343",
+            "raw_text": "11:16:36.343 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "parthana_om",
+      "source_filename": "parthana_om.csv",
+      "total_rows": 202416,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2192,
+            "timestamp": "11:14:29.591",
+            "raw_text": "11:14:29.591 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 65596,
+            "timestamp": "11:16:36.343",
+            "raw_text": "11:16:36.343 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 71074,
+            "timestamp": "11:16:47.305",
+            "raw_text": "11:16:47.305 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 136732,
+            "timestamp": "11:18:58.676",
+            "raw_text": "11:18:58.676 stress_end",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 201860,
+            "timestamp": "11:21:18.592",
+            "raw_text": "11:21:18.592 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2190,
+          "end_sample_index": 65594
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate stress_end at source lines [136732, 201860]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "PavitraH",
+      "source_filename": "PavitraH.csv",
+      "total_rows": 131412,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "12:05:50.202",
+            "raw_text": "12:05:50.202 Baseline_start",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 86916,
+            "timestamp": "12:08:43.987",
+            "raw_text": "12:08:43.987 Baseline_start",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 89812,
+            "timestamp": "12:08:49.779",
+            "raw_text": "12:08:49.779 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 20960,
+            "timestamp": "12:06:32.070",
+            "raw_text": "12:06:32.070 Baseline_end",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 129616,
+            "timestamp": "12:10:09.390",
+            "raw_text": "12:10:09.390 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 22206,
+            "timestamp": "12:06:34.562",
+            "raw_text": "12:06:34.562 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 60652,
+            "timestamp": "12:07:51.461",
+            "raw_text": "12:07:51.461 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "stress": {
+          "start_sample_index": 22204,
+          "end_sample_index": 60650
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate Baseline_start at source lines [2, 86916, 89812]; manual review required",
+        "duplicate Baseline_end at source lines [20960, 129616]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "prateek_base_EEG",
+      "source_filename": "prateek_base_EEG.csv",
+      "total_rows": 1098,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "15:24:34.483",
+            "raw_text": "15:24:34.483 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "prateek_om_EEG",
+      "source_filename": "prateek_om_EEG.csv",
+      "total_rows": 193362,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2354,
+            "timestamp": "15:22:32.540",
+            "raw_text": "15:22:32.540 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 63348,
+            "timestamp": "15:24:34.483",
+            "raw_text": "15:24:34.483 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64446,
+            "timestamp": "15:24:36.679",
+            "raw_text": "15:24:36.679 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 129634,
+            "timestamp": "15:26:47.063",
+            "raw_text": "15:26:47.063 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2352,
+          "end_sample_index": 63346
+        },
+        "stress": {
+          "start_sample_index": 64444,
+          "end_sample_index": 129632
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "PrathamS",
+      "source_filename": "PrathamS.csv",
+      "total_rows": 146906,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 3994,
+            "timestamp": "13:28:28.589",
+            "raw_text": "13:28:28.589 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 30102,
+            "timestamp": "13:29:20.810",
+            "raw_text": "13:29:20.810 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 72434,
+            "timestamp": "13:30:45.474",
+            "raw_text": "13:30:45.474 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 75726,
+            "timestamp": "13:30:52.058",
+            "raw_text": "13:30:52.058 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 3992,
+          "end_sample_index": 30100
+        },
+        "stress": {
+          "start_sample_index": 72432,
+          "end_sample_index": 75724
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "Rajeshwari",
+      "source_filename": "Rajeshwari.csv",
+      "total_rows": 170670,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 3122,
+            "timestamp": "11:35:24.130",
+            "raw_text": "11:35:24.130 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 14334,
+            "timestamp": "11:35:46.504",
+            "raw_text": "11:35:46.504 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": [
+          {
+            "source_line_number": 120424,
+            "timestamp": "11:39:18.693",
+            "raw_text": "11:39:18.693 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 3120,
+          "end_sample_index": 14332
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing stress_start",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "raksha_base_EEG",
+      "source_filename": "raksha_base_EEG.csv",
+      "total_rows": 1294,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "14:00:41.056",
+            "raw_text": "14:00:41.056 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "raksha_om_EEG",
+      "source_filename": "raksha_om_EEG.csv",
+      "total_rows": 199152,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1698,
+            "timestamp": "13:58:33.770",
+            "raw_text": "13:58:33.770 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 65346,
+            "timestamp": "14:00:41.056",
+            "raw_text": "14:00:41.056 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 66640,
+            "timestamp": "14:00:43.644",
+            "raw_text": "14:00:43.644 stress_start",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 135478,
+            "timestamp": "14:03:41.327",
+            "raw_text": "14:03:41.327 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 136016,
+            "timestamp": "14:03:42.403",
+            "raw_text": "14:03:42.403 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1696,
+          "end_sample_index": 65344
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate stress_start at source lines [66640, 135478]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ram_om_EEG",
+      "source_filename": "ram_om_EEG.csv",
+      "total_rows": 201212,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1648,
+            "timestamp": "14:55:44.927",
+            "raw_text": "14:55:44.927 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 73318,
+            "timestamp": "14:58:08.230",
+            "raw_text": "14:58:08.230 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 74318,
+            "timestamp": "14:58:10.230",
+            "raw_text": "14:58:10.230 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 139714,
+            "timestamp": "15:00:21.036",
+            "raw_text": "15:00:21.036 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1646,
+          "end_sample_index": 73316
+        },
+        "stress": {
+          "start_sample_index": 74316,
+          "end_sample_index": 139712
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "rambase_EEG",
+      "source_filename": "rambase_EEG.csv",
+      "total_rows": 1000,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "14:58:08.230",
+            "raw_text": "14:58:08.230 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ravindra",
+      "source_filename": "ravindra.csv",
+      "total_rows": 204162,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 3416,
+            "timestamp": "10:18:38.883",
+            "raw_text": "10:18:38.883 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 69476,
+            "timestamp": "10:20:50.997",
+            "raw_text": "10:20:50.997 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 72118,
+            "timestamp": "10:20:56.229",
+            "raw_text": "10:20:56.229 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 137880,
+            "timestamp": "10:23:07.754",
+            "raw_text": "10:23:07.754 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 3414,
+          "end_sample_index": 69474
+        },
+        "stress": {
+          "start_sample_index": 72116,
+          "end_sample_index": 137878
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "RukminiBase",
+      "source_filename": "RukminiBase.csv",
+      "total_rows": 1048,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "13:51:59.563",
+            "raw_text": "13:51:59.563 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "RukminiOm",
+      "source_filename": "RukminiOm.csv",
+      "total_rows": 196874,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2162,
+            "timestamp": "13:49:56.798",
+            "raw_text": "13:49:56.798 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 63576,
+            "timestamp": "13:51:59.563",
+            "raw_text": "13:51:59.563 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64624,
+            "timestamp": "13:52:01.659",
+            "raw_text": "13:52:01.659 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 129672,
+            "timestamp": "13:54:11.752",
+            "raw_text": "13:54:11.752 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2160,
+          "end_sample_index": 63574
+        },
+        "stress": {
+          "start_sample_index": 64622,
+          "end_sample_index": 129670
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "sanjivini_baseline_EEG",
+      "source_filename": "sanjivini_baseline_EEG.csv",
+      "total_rows": 1264,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "14:19:11.382",
+            "raw_text": "14:19:11.382 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "sanjivini_hz_EEG",
+      "source_filename": "sanjivini_hz_EEG.csv",
+      "total_rows": 207810,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 4424,
+            "timestamp": "14:17:09.426",
+            "raw_text": "14:17:09.426 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 65402,
+            "timestamp": "14:19:11.382",
+            "raw_text": "14:19:11.382 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 66666,
+            "timestamp": "14:19:13.910",
+            "raw_text": "14:19:13.910 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 139874,
+            "timestamp": "14:21:40.331",
+            "raw_text": "14:21:40.331 stress_end",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 202322,
+            "timestamp": "14:23:45.228",
+            "raw_text": "14:23:45.228 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 4422,
+          "end_sample_index": 65400
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate stress_end at source lines [139874, 202322]; manual review required"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "shreeshK",
+      "source_filename": "shreeshK.csv",
+      "total_rows": 106166,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1702,
+            "timestamp": "14:15:29.929",
+            "raw_text": "14:15:29.929 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 33856,
+            "timestamp": "14:16:34.251",
+            "raw_text": "14:16:34.251 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 38646,
+            "timestamp": "14:16:43.831",
+            "raw_text": "14:16:43.831 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 73096,
+            "timestamp": "14:17:52.719",
+            "raw_text": "14:17:52.719 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1700,
+          "end_sample_index": 33854
+        },
+        "stress": {
+          "start_sample_index": 38644,
+          "end_sample_index": 73094
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "shreyansh_baseline_EEG",
+      "source_filename": "shreyansh_baseline_EEG.csv",
+      "total_rows": 1042,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:37:29.426",
+            "raw_text": "11:37:29.426 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "shreyansh_hz_EEG",
+      "source_filename": "shreyansh_hz_EEG.csv",
+      "total_rows": 191160,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 1730,
+            "timestamp": "11:35:26.948",
+            "raw_text": "11:35:26.948 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 62970,
+            "timestamp": "11:37:29.426",
+            "raw_text": "11:37:29.426 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64012,
+            "timestamp": "11:37:31.510",
+            "raw_text": "11:37:31.510 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 128582,
+            "timestamp": "11:39:40.602",
+            "raw_text": "11:39:40.602 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 1728,
+          "end_sample_index": 62968
+        },
+        "stress": {
+          "start_sample_index": 64010,
+          "end_sample_index": 128580
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ShreyaPBase",
+      "source_filename": "ShreyaPBase.csv",
+      "total_rows": 6136,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "13:42:40.003",
+            "raw_text": "13:42:40.003 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "ShreyaPRaga",
+      "source_filename": "ShreyaPRaga.csv",
+      "total_rows": 181278,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2348,
+            "timestamp": "13:40:43.688",
+            "raw_text": "13:40:43.688 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 60474,
+            "timestamp": "13:42:40.003",
+            "raw_text": "13:42:40.003 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 66610,
+            "timestamp": "13:42:52.275",
+            "raw_text": "13:42:52.275 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 121000,
+            "timestamp": "13:44:41.059",
+            "raw_text": "13:44:41.059 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2346,
+          "end_sample_index": 60472
+        },
+        "stress": {
+          "start_sample_index": 66608,
+          "end_sample_index": 120998
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "SnehalShetty",
+      "source_filename": "SnehalShetty.csv",
+      "total_rows": 151056,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "15:44:22.536",
+            "raw_text": "15:44:22.536 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 20816,
+            "timestamp": "15:45:04.162",
+            "raw_text": "15:45:04.162 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 22362,
+            "timestamp": "15:45:07.254",
+            "raw_text": "15:45:07.254 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 117148,
+            "timestamp": "15:48:16.877",
+            "raw_text": "15:48:16.877 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 0,
+          "end_sample_index": 20814
+        },
+        "stress": {
+          "start_sample_index": 22360,
+          "end_sample_index": 117146
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "sumangala_baseline_EEG",
+      "source_filename": "sumangala_baseline_EEG.csv",
+      "total_rows": 66646,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 3394,
+            "timestamp": "11:07:18.357",
+            "raw_text": "11:07:18.357 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 65146,
+            "timestamp": "11:09:21.857",
+            "raw_text": "11:09:21.857 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 3392,
+          "end_sample_index": 65144
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "sumangala_om_EEG",
+      "source_filename": "sumangala_om_EEG.csv",
+      "total_rows": 213760,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2790,
+            "timestamp": "10:59:00.412",
+            "raw_text": "10:59:00.412 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 63846,
+            "timestamp": "11:01:02.459",
+            "raw_text": "11:01:02.459 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64672,
+            "timestamp": "11:01:04.111",
+            "raw_text": "11:01:04.111 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 127926,
+            "timestamp": "11:03:10.622",
+            "raw_text": "11:03:10.622 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 2788,
+          "end_sample_index": 63844
+        },
+        "stress": {
+          "start_sample_index": 64670,
+          "end_sample_index": 127924
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "VAISHNAVI",
+      "source_filename": "VAISHNAVI.csv",
+      "total_rows": 197876,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:14:34.984",
+            "raw_text": "11:14:34.984 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 9544,
+            "timestamp": "11:14:54.068",
+            "raw_text": "11:14:54.068 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 0,
+          "end_sample_index": 9542
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "vasavi_naik",
+      "source_filename": "vasavi_naik.csv",
+      "total_rows": 273556,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "12:25:43.048",
+            "raw_text": "12:25:43.048 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 60568,
+            "timestamp": "12:27:44.183",
+            "raw_text": "12:27:44.183 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 64180,
+            "timestamp": "12:30:48.433",
+            "raw_text": "12:30:48.433 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 131680,
+            "timestamp": "12:33:03.438",
+            "raw_text": "12:33:03.438 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 0,
+          "end_sample_index": 60566
+        },
+        "stress": {
+          "start_sample_index": 64178,
+          "end_sample_index": 131678
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "vedanth_baseline_EEG",
+      "source_filename": "vedanth_baseline_EEG.csv",
+      "total_rows": 1482,
+      "markers": {
+        "Baseline_start": [],
+        "Baseline_end": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:27:33.852",
+            "raw_text": "11:27:33.852 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [],
+        "stress_end": []
+      },
+      "intervals": {},
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "missing Baseline_start",
+        "missing stress_start",
+        "missing stress_end",
+        "recording is not eligible in dataset manifest"
+      ],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "vedanth_hz_EEG",
+      "source_filename": "vedanth_hz_EEG.csv",
+      "total_rows": 188846,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 2,
+            "timestamp": "11:25:29.621",
+            "raw_text": "11:25:29.621 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 62092,
+            "timestamp": "11:27:33.852",
+            "raw_text": "11:27:33.852 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 63574,
+            "timestamp": "11:27:36.816",
+            "raw_text": "11:27:36.816 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 127150,
+            "timestamp": "11:29:43.900",
+            "raw_text": "11:29:43.900 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 0,
+          "end_sample_index": 62090
+        },
+        "stress": {
+          "start_sample_index": 63572,
+          "end_sample_index": 127148
+        }
+      },
+      "valid_for_windowing": true,
+      "exclusion_reasons": [],
+      "manual_review_notes": []
+    },
+    {
+      "participant_id": "YashS",
+      "source_filename": "YashS.csv",
+      "total_rows": 186034,
+      "markers": {
+        "Baseline_start": [
+          {
+            "source_line_number": 3320,
+            "timestamp": "13:45:56.090",
+            "raw_text": "13:45:56.090 Baseline_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "Baseline_end": [
+          {
+            "source_line_number": 39986,
+            "timestamp": "13:47:09.436",
+            "raw_text": "13:47:09.436 Baseline_end",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_start": [
+          {
+            "source_line_number": 60516,
+            "timestamp": "13:47:50.432",
+            "raw_text": "13:47:50.432 stress_start",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 138714,
+            "timestamp": "13:50:26.839",
+            "raw_text": "13:50:26.839 stress_start",
+            "field_name": "__unnamed_28"
+          }
+        ],
+        "stress_end": [
+          {
+            "source_line_number": 101656,
+            "timestamp": "13:49:12.720",
+            "raw_text": "13:49:12.720 stress_end",
+            "field_name": "__unnamed_28"
+          },
+          {
+            "source_line_number": 139314,
+            "timestamp": "13:50:28.039",
+            "raw_text": "13:50:28.039 stress_end",
+            "field_name": "__unnamed_28"
+          }
+        ]
+      },
+      "intervals": {
+        "baseline": {
+          "start_sample_index": 3318,
+          "end_sample_index": 39984
+        }
+      },
+      "valid_for_windowing": false,
+      "exclusion_reasons": [
+        "duplicate stress_start at source lines [60516, 138714]; manual review required",
+        "duplicate stress_end at source lines [101656, 139314]; manual review required"
+      ],
+      "manual_review_notes": []
+    }
+  ]
+}

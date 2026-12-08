@@ -1,0 +1,115 @@
+participant_id,condition,window_count,interval_samples,status,reason
+260902_000147_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+260902_000147_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+260902_000148_EEG,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+260902_000148_EEG,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+260902_000150_EEG,baseline,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+260902_000150_EEG,stress,0,0,skipped,missing Baseline_end; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+aarya,baseline,0,0,skipped,"duplicate Baseline_start at source lines [2, 26064]; manual review required"
+aarya,stress,0,0,skipped,"duplicate Baseline_start at source lines [2, 26064]; manual review required"
+abhi_base_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+abhi_base_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+abhi_hz_EEG,baseline,38,39806,included,
+abhi_hz_EEG,stress,55,56606,included,
+ananya_d,baseline,22,23050,included,
+ananya_d,stress,43,44102,included,
+anjali,baseline,60,61602,included,
+anjali,stress,62,63890,included,
+anushress_om,baseline,59,60822,included,
+anushress_om,stress,64,65798,included,
+Chaitanya,baseline,29,30338,included,
+Chaitanya,stress,73,74652,included,
+Divyansh,baseline,17,18364,included,
+Divyansh,stress,123,124002,included,
+Hema2,baseline,58,59062,included,
+Hema2,stress,43,44450,included,
+Hema_sunkad,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+Hema_sunkad,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+Herabase_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Herabase_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Heraraga_EEG,baseline,0,0,skipped,"duplicate stress_end at source lines [64054, 131722]; manual review required"
+Heraraga_EEG,stress,0,0,skipped,"duplicate stress_end at source lines [64054, 131722]; manual review required"
+KanavR,baseline,29,30128,included,
+KanavR,stress,37,38118,included,
+kushal_base_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+kushal_base_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+kushal_raga_EEG,baseline,61,62278,included,
+kushal_raga_EEG,stress,60,61262,included,
+MadanR,baseline,28,29782,included,
+MadanR,stress,45,46846,included,
+Madhusudhan,baseline,14,15366,included,
+Madhusudhan,stress,76,77682,included,
+ManojaS,baseline,27,28980,included,
+ManojaS,stress,44,45144,included,
+Meghamam,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+Meghamam,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+nandita_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+nandita_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+nandita_raga_EEG,baseline,60,61918,included,
+nandita_raga_EEG,stress,63,64120,included,
+neha_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+neha_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+neha_raga_EEG,baseline,61,62358,included,
+neha_raga_EEG,stress,86,87318,included,
+Nikita_halli,baseline,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+Nikita_halli,stress,0,0,skipped,missing Baseline_start; missing Baseline_end; missing stress_end; recording is not eligible in dataset manifest
+NithinG,baseline,27,28140,included,
+NithinG,stress,40,41700,included,
+parthana_baseline,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+parthana_baseline,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+parthana_om,baseline,0,0,skipped,"duplicate stress_end at source lines [136732, 201860]; manual review required"
+parthana_om,stress,0,0,skipped,"duplicate stress_end at source lines [136732, 201860]; manual review required"
+PavitraH,baseline,0,0,skipped,"duplicate Baseline_start at source lines [2, 86916, 89812]; manual review required; duplicate Baseline_end at source lines [20960, 129616]; manual review required"
+PavitraH,stress,0,0,skipped,"duplicate Baseline_start at source lines [2, 86916, 89812]; manual review required; duplicate Baseline_end at source lines [20960, 129616]; manual review required"
+prateek_base_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+prateek_base_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+prateek_om_EEG,baseline,59,60994,included,
+prateek_om_EEG,stress,64,65188,included,
+PrathamS,baseline,25,26108,included,
+PrathamS,stress,2,3292,included,
+Rajeshwari,baseline,0,0,skipped,missing stress_start; recording is not eligible in dataset manifest
+Rajeshwari,stress,0,0,skipped,missing stress_start; recording is not eligible in dataset manifest
+raksha_base_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+raksha_base_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+raksha_om_EEG,baseline,0,0,skipped,"duplicate stress_start at source lines [66640, 135478]; manual review required"
+raksha_om_EEG,stress,0,0,skipped,"duplicate stress_start at source lines [66640, 135478]; manual review required"
+ram_om_EEG,baseline,70,71670,included,
+ram_om_EEG,stress,64,65396,included,
+rambase_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+rambase_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+ravindra,baseline,65,66060,included,
+ravindra,stress,64,65762,included,
+RukminiBase,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RukminiBase,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+RukminiOm,baseline,60,61414,included,
+RukminiOm,stress,64,65048,included,
+sanjivini_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sanjivini_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sanjivini_hz_EEG,baseline,0,0,skipped,"duplicate stress_end at source lines [139874, 202322]; manual review required"
+sanjivini_hz_EEG,stress,0,0,skipped,"duplicate stress_end at source lines [139874, 202322]; manual review required"
+shreeshK,baseline,31,32154,included,
+shreeshK,stress,33,34450,included,
+shreyansh_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+shreyansh_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+shreyansh_hz_EEG,baseline,60,61240,included,
+shreyansh_hz_EEG,stress,63,64570,included,
+ShreyaPBase,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+ShreyaPBase,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+ShreyaPRaga,baseline,57,58126,included,
+ShreyaPRaga,stress,53,54390,included,
+SnehalShetty,baseline,19,20814,included,
+SnehalShetty,stress,93,94786,included,
+sumangala_baseline_EEG,baseline,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sumangala_baseline_EEG,stress,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+sumangala_om_EEG,baseline,60,61056,included,
+sumangala_om_EEG,stress,62,63254,included,
+VAISHNAVI,baseline,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+VAISHNAVI,stress,0,0,skipped,missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vasavi_naik,baseline,59,60566,included,
+vasavi_naik,stress,66,67500,included,
+vedanth_baseline_EEG,baseline,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vedanth_baseline_EEG,stress,0,0,skipped,missing Baseline_start; missing stress_start; missing stress_end; recording is not eligible in dataset manifest
+vedanth_hz_EEG,baseline,61,62090,included,
+vedanth_hz_EEG,stress,62,63576,included,
+YashS,baseline,0,0,skipped,"duplicate stress_start at source lines [60516, 138714]; manual review required; duplicate stress_end at source lines [101656, 139314]; manual review required"
+YashS,stress,0,0,skipped,"duplicate stress_start at source lines [60516, 138714]; manual review required; duplicate stress_end at source lines [101656, 139314]; manual review required"

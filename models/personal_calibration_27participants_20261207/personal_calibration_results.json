@@ -1,0 +1,378 @@
+{
+  "profile": "within-person labeled calibration on first half; later 30% block tested",
+  "features": [
+    "Fp1_delta_relative_power",
+    "Fp1_theta_relative_power",
+    "Fp1_alpha_relative_power",
+    "Fp1_beta_relative_power",
+    "Fp1_gamma_relative_power",
+    "Fp1_spectral_entropy",
+    "Fp2_delta_relative_power",
+    "Fp2_theta_relative_power",
+    "Fp2_alpha_relative_power",
+    "Fp2_beta_relative_power",
+    "Fp2_gamma_relative_power",
+    "Fp2_spectral_entropy",
+    "F7_delta_relative_power",
+    "F7_theta_relative_power",
+    "F7_alpha_relative_power",
+    "F7_beta_relative_power",
+    "F7_gamma_relative_power",
+    "F7_spectral_entropy",
+    "F3_delta_relative_power",
+    "F3_theta_relative_power",
+    "F3_alpha_relative_power",
+    "F3_beta_relative_power",
+    "F3_gamma_relative_power",
+    "F3_spectral_entropy",
+    "Fz_delta_relative_power",
+    "Fz_theta_relative_power",
+    "Fz_alpha_relative_power",
+    "Fz_beta_relative_power",
+    "Fz_gamma_relative_power",
+    "Fz_spectral_entropy",
+    "F4_delta_relative_power",
+    "F4_theta_relative_power",
+    "F4_alpha_relative_power",
+    "F4_beta_relative_power",
+    "F4_gamma_relative_power",
+    "F4_spectral_entropy",
+    "F8_delta_relative_power",
+    "F8_theta_relative_power",
+    "F8_alpha_relative_power",
+    "F8_beta_relative_power",
+    "F8_gamma_relative_power",
+    "F8_spectral_entropy",
+    "T3_delta_relative_power",
+    "T3_theta_relative_power",
+    "T3_alpha_relative_power",
+    "T3_beta_relative_power",
+    "T3_gamma_relative_power",
+    "T3_spectral_entropy",
+    "C3_delta_relative_power",
+    "C3_theta_relative_power",
+    "C3_alpha_relative_power",
+    "C3_beta_relative_power",
+    "C3_gamma_relative_power",
+    "C3_spectral_entropy",
+    "Cz_delta_relative_power",
+    "Cz_theta_relative_power",
+    "Cz_alpha_relative_power",
+    "Cz_beta_relative_power",
+    "Cz_gamma_relative_power",
+    "Cz_spectral_entropy",
+    "C4_delta_relative_power",
+    "C4_theta_relative_power",
+    "C4_alpha_relative_power",
+    "C4_beta_relative_power",
+    "C4_gamma_relative_power",
+    "C4_spectral_entropy",
+    "T4_delta_relative_power",
+    "T4_theta_relative_power",
+    "T4_alpha_relative_power",
+    "T4_beta_relative_power",
+    "T4_gamma_relative_power",
+    "T4_spectral_entropy",
+    "T5_delta_relative_power",
+    "T5_theta_relative_power",
+    "T5_alpha_relative_power",
+    "T5_beta_relative_power",
+    "T5_gamma_relative_power",
+    "T5_spectral_entropy",
+    "P3_delta_relative_power",
+    "P3_theta_relative_power",
+    "P3_alpha_relative_power",
+    "P3_beta_relative_power",
+    "P3_gamma_relative_power",
+    "P3_spectral_entropy",
+    "Pz_delta_relative_power",
+    "Pz_theta_relative_power",
+    "Pz_alpha_relative_power",
+    "Pz_beta_relative_power",
+    "Pz_gamma_relative_power",
+    "Pz_spectral_entropy",
+    "P4_delta_relative_power",
+    "P4_theta_relative_power",
+    "P4_alpha_relative_power",
+    "P4_beta_relative_power",
+    "P4_gamma_relative_power",
+    "P4_spectral_entropy",
+    "T6_delta_relative_power",
+    "T6_theta_relative_power",
+    "T6_alpha_relative_power",
+    "T6_beta_relative_power",
+    "T6_gamma_relative_power",
+    "T6_spectral_entropy",
+    "O1_delta_relative_power",
+    "O1_theta_relative_power",
+    "O1_alpha_relative_power",
+    "O1_beta_relative_power",
+    "O1_gamma_relative_power",
+    "O1_spectral_entropy",
+    "O2_delta_relative_power",
+    "O2_theta_relative_power",
+    "O2_alpha_relative_power",
+    "O2_beta_relative_power",
+    "O2_gamma_relative_power",
+    "O2_spectral_entropy"
+  ],
+  "feature_count": 114,
+  "temporal_gap": "middle 20% plus at least one 4-second window between train and test",
+  "warning": "personalized experimental-condition evaluation; not comparable to unseen-participant LOSO and not clinical accuracy",
+  "participants_evaluated": 26,
+  "participants_skipped": [
+    {
+      "participant_id": "PrathamS",
+      "status": "skipped",
+      "reason": "later test block does not contain both classes"
+    }
+  ],
+  "models": {
+    "personal_logistic_regression": {
+      "pooled_accuracy": 0.6269938650306749,
+      "pooled_macro_f1": 0.6106459480526012,
+      "pooled_balanced_accuracy": 0.6101522436882817,
+      "mean_participant_accuracy": 0.6294859261066453,
+      "mean_participant_macro_f1": 0.5852810378276226,
+      "confusion_matrix": [
+        [
+          172,
+          177
+        ],
+        [
+          127,
+          339
+        ]
+      ],
+      "participant_count": 26,
+      "test_window_count": 815
+    },
+    "personal_rbf_svm": {
+      "pooled_accuracy": 0.6257668711656442,
+      "pooled_macro_f1": 0.6074608882130095,
+      "pooled_balanced_accuracy": 0.607280765399609,
+      "mean_participant_accuracy": 0.6318644401610314,
+      "mean_participant_macro_f1": 0.5797262806302663,
+      "confusion_matrix": [
+        [
+          167,
+          182
+        ],
+        [
+          123,
+          343
+        ]
+      ],
+      "participant_count": 26,
+      "test_window_count": 815
+    },
+    "personal_mlp": {
+      "pooled_accuracy": 0.6441717791411042,
+      "pooled_macro_f1": 0.6191245101072607,
+      "pooled_balanced_accuracy": 0.6201378555529594,
+      "mean_participant_accuracy": 0.649808136704438,
+      "mean_participant_macro_f1": 0.5926200592502078,
+      "confusion_matrix": [
+        [
+          158,
+          191
+        ],
+        [
+          99,
+          367
+        ]
+      ],
+      "participant_count": 26,
+      "test_window_count": 815
+    }
+  },
+  "participant_splits": [
+    {
+      "participant_id": "abhi_hz_EEG",
+      "status": "evaluated",
+      "calibration_windows": 38,
+      "test_windows": 27,
+      "calibration_per_class": 19
+    },
+    {
+      "participant_id": "ananya_d",
+      "status": "evaluated",
+      "calibration_windows": 22,
+      "test_windows": 18,
+      "calibration_per_class": 11
+    },
+    {
+      "participant_id": "anjali",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "anushress_om",
+      "status": "evaluated",
+      "calibration_windows": 58,
+      "test_windows": 36,
+      "calibration_per_class": 29
+    },
+    {
+      "participant_id": "Chaitanya",
+      "status": "evaluated",
+      "calibration_windows": 28,
+      "test_windows": 29,
+      "calibration_per_class": 14
+    },
+    {
+      "participant_id": "Divyansh",
+      "status": "evaluated",
+      "calibration_windows": 16,
+      "test_windows": 41,
+      "calibration_per_class": 8
+    },
+    {
+      "participant_id": "Hema2",
+      "status": "evaluated",
+      "calibration_windows": 42,
+      "test_windows": 29,
+      "calibration_per_class": 21
+    },
+    {
+      "participant_id": "KanavR",
+      "status": "evaluated",
+      "calibration_windows": 28,
+      "test_windows": 19,
+      "calibration_per_class": 14
+    },
+    {
+      "participant_id": "kushal_raga_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "MadanR",
+      "status": "evaluated",
+      "calibration_windows": 28,
+      "test_windows": 21,
+      "calibration_per_class": 14
+    },
+    {
+      "participant_id": "Madhusudhan",
+      "status": "evaluated",
+      "calibration_windows": 14,
+      "test_windows": 26,
+      "calibration_per_class": 7
+    },
+    {
+      "participant_id": "ManojaS",
+      "status": "evaluated",
+      "calibration_windows": 26,
+      "test_windows": 21,
+      "calibration_per_class": 13
+    },
+    {
+      "participant_id": "nandita_raga_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "neha_raga_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 43,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "NithinG",
+      "status": "evaluated",
+      "calibration_windows": 26,
+      "test_windows": 20,
+      "calibration_per_class": 13
+    },
+    {
+      "participant_id": "prateek_om_EEG",
+      "status": "evaluated",
+      "calibration_windows": 58,
+      "test_windows": 36,
+      "calibration_per_class": 29
+    },
+    {
+      "participant_id": "PrathamS",
+      "status": "skipped",
+      "reason": "later test block does not contain both classes"
+    },
+    {
+      "participant_id": "ram_om_EEG",
+      "status": "evaluated",
+      "calibration_windows": 64,
+      "test_windows": 40,
+      "calibration_per_class": 32
+    },
+    {
+      "participant_id": "ravindra",
+      "status": "evaluated",
+      "calibration_windows": 64,
+      "test_windows": 38,
+      "calibration_per_class": 32
+    },
+    {
+      "participant_id": "RukminiOm",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 37,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "shreeshK",
+      "status": "evaluated",
+      "calibration_windows": 30,
+      "test_windows": 18,
+      "calibration_per_class": 15
+    },
+    {
+      "participant_id": "shreyansh_hz_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "ShreyaPRaga",
+      "status": "evaluated",
+      "calibration_windows": 52,
+      "test_windows": 32,
+      "calibration_per_class": 26
+    },
+    {
+      "participant_id": "SnehalShetty",
+      "status": "evaluated",
+      "calibration_windows": 18,
+      "test_windows": 32,
+      "calibration_per_class": 9
+    },
+    {
+      "participant_id": "sumangala_om_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    },
+    {
+      "participant_id": "vasavi_naik",
+      "status": "evaluated",
+      "calibration_windows": 58,
+      "test_windows": 36,
+      "calibration_per_class": 29
+    },
+    {
+      "participant_id": "vedanth_hz_EEG",
+      "status": "evaluated",
+      "calibration_windows": 60,
+      "test_windows": 36,
+      "calibration_per_class": 30
+    }
+  ]
+}

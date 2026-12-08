@@ -22,6 +22,65 @@ This compares Logistic Regression, Random Forest and RBF-SVM using leave-one-par
 
 XGBoost is included only if `xgboost` is already installed. Install core packages from `requirements.txt` if needed. No package is installed automatically by these scripts.
 
+## Fixed all-model ensemble
+
+When XGBoost is installed, the trainer evaluates Logistic Regression, Random
+Forest, RBF-SVM, a compact regularized multilayer perceptron (MLP), and
+XGBoost. Add `--force-soft-voting-ensemble` to fit and save an equal-weight
+soft-voting ensemble of all available base classifiers. Each contributes its
+stress probability, and those probabilities are averaged with fixed equal
+weights. The weights are not fitted to held-out participants. The evaluation
+CSVs include separate out-of-fold results for each base classifier and the
+ensemble. The MLP is a neural classifier on the extracted window features; it
+is not a deep network trained directly on raw EEG samples.
+
+Two exploratory evaluations are available for the refreshed raw collection:
+`src.training.compare_oof_ensembles` recomputes fixed blend sizes from the
+same saved fold-local probabilities, and
+`src.training.evaluate_frequency_profile` compares Logistic Regression and
+the MLP on relative band power plus spectral entropy only,
+`src.training.nested_participant_tuning` selects Logistic Regression
+regularization in grouped inner folds, and
+`src.training.evaluate_personal_calibration` evaluates a within-person
+calibration scenario with a temporal gap. These are distinct evaluation
+questions; none replaces an untouched external test cohort.
+
+## Session-by-session learning
+
+The live app records predictions; a prediction is not a verified training
+label. Updating weights from the model's own predicted class would teach it to
+repeat its errors. Retraining is appropriate only after new windows have
+reliable baseline/stress labels from event markers or reviewed annotations.
+The session report must include those ground-truth markers; prediction-only
+sessions cannot update a supervised model. New labeled data should be
+reprocessed, evaluated with participant-held-out folds, saved as a versioned
+candidate, and compared with the current model before promotion. Keep the prior
+artifact for rollback.
+
+Example:
+
+```powershell
+python -m src.training.train_models `
+  --features data/features/balanced_500Hz_19ch_20261130/training_features.csv `
+  --window-index data/features/balanced_500Hz_19ch_20261130/window_index.csv `
+  --feature-manifest data/features/balanced_500Hz_19ch_20261130/feature_manifest.json `
+  --config configs/eeg_config.json `
+  --marker-report <validated-marker-report.json> `
+  --output-dir models/ensemble_all_raw_YYYYMMDD `
+  --force-soft-voting-ensemble
+```
+
+The ensemble is a candidate, not a guarantee of higher accuracy. The selected
+run must be judged by participant-wise macro-F1, balanced accuracy, per-person
+results, and preferably an untouched external cohort; pooled accuracy alone
+can be misleading. Do not tune ensemble weights using the same held-out folds
+whose scores are reported.
+
+The numerical evaluation and model saving do not require Matplotlib. If it is
+not installed, the confusion-matrix PNG is omitted and the metadata records a
+null plot path; the confusion matrix remains in the JSON and CSV evaluation
+outputs.
+
 ## Balanced participant-wise training run
 
 For a class-balanced analysis, first audit and prepare the current raw collection

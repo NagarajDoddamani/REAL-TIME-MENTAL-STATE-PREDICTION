@@ -22,8 +22,8 @@ from eeg_recording import LocalRecording
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG = ROOT / "eeg_config.json"
-DEFAULT_MODEL = ROOT / "xgboost_stress_model.pkl"
-DEFAULT_MODEL_METADATA = ROOT / "xgboost_model_metadata.json"
+DEFAULT_MODEL = ROOT / "soft_voting_stress_model.pkl"
+DEFAULT_MODEL_METADATA = ROOT / "soft_voting_model_metadata.json"
 
 
 def resolve_streams(wait_seconds: float = 2.0) -> list[Any]:
@@ -486,6 +486,9 @@ def _run(args: argparse.Namespace, infer: bool) -> int:
             "inference_block_reason": inference_block_reason,
             "model_cv_accuracy": model.metadata.get("selected_model_cv_metrics", {}).get("accuracy") if model else None,
             "model_cv_macro_f1": model.metadata.get("selected_model_cv_metrics", {}).get("f1_macro") if model else None,
+            "model_validation_method": model.metadata.get("validation_method") if model else None,
+            "model_training_participant_count": model.metadata.get("participant_count") if model else None,
+            "model_external_validation": model.metadata.get("external_validation", False) if model else None,
             "prediction_interpretation": "experimental condition, not clinical diagnosis" if model else None,
             "event_stream_status": "recorded separately" if event_inlet else "not selected; inspect discover output and pass --event-stream-index if present",
             "events_csv_path": str(recorder.events_path) if event_inlet else None,

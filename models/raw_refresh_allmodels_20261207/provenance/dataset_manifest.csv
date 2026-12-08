@@ -1,0 +1,58 @@
+participant_id,source_filename,normalized_filename,delimiter_detected,eeg_channel_count,total_rows,valid_eeg_rows,Baseline_start,Baseline_end,stress_start,stress_end,format_valid,annotations_valid,eligible_for_training,exclusion_reason
+260902_000147_EEG,260902_000147_EEG.csv,,semicolon,19,44314,44314,,,,,True,False,False,"missing condition marker(s): Baseline_start, Baseline_end, stress_start, stress_end"
+260902_000148_EEG,260902_000148_EEG.csv,,semicolon,19,21256,21256,,,,,True,False,False,"missing condition marker(s): Baseline_start, Baseline_end, stress_start, stress_end"
+260902_000150_EEG,260902_000150_EEG.csv,,semicolon,19,6530,6530,15:52:32.457,,,,True,False,False,"missing condition marker(s): Baseline_end, stress_start, stress_end"
+aarya,aarya.csv,aarya.csv,semicolon,19,148006,148006,14:52:51.057,14:54:13.729,14:54:28.741,14:55:55.377,True,True,True,
+abhi_base_EEG,abhi_base_EEG.csv,,semicolon,19,11708,11708,,15:13:46.029,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+abhi_hz_EEG,abhi_hz_EEG.csv,abhi_hz_EEG.csv,semicolon,19,173880,173880,15:11:22.633,15:13:46.029,15:14:09.494,15:16:58.452,True,True,True,
+ananya_d,ananya_d.csv,ananya_d.csv,semicolon,19,152680,152680,14:40:16.716,14:41:02.756,14:41:55.615,14:43:23.766,True,True,True,
+anjali,anjali.csv,anjali.csv,semicolon,19,203936,203936,10:31:11.906,10:33:15.123,10:33:20.951,10:35:28.726,True,True,True,
+anushress_om,anushress_om.csv,anushress_om.csv,semicolon,19,191550,191550,10:40:53.962,10:42:55.618,10:42:57.914,10:45:09.521,True,True,True,
+Chaitanya,Chaitanya.csv,Chaitanya.csv,semicolon,19,163310,163310,15:15:57.792,15:16:58.402,15:17:01.690,15:19:31.010,True,True,True,
+Divyansh,Divyansh.csv,Divyansh.csv,semicolon,19,205002,205002,15:05:52.259,15:06:28.993,15:06:38.577,15:10:46.579,True,True,True,
+Hema2,Hema2.csv,Hema2.csv,semicolon,19,157680,157680,15:32:53.334,15:34:51.526,15:34:55.014,15:36:23.853,True,True,True,
+Hema_sunkad,Hema_sunkad.csv,,semicolon,19,78176,78176,,,11:09:58.032,,True,False,False,"missing condition marker(s): Baseline_start, Baseline_end, stress_end"
+Herabase_EEG,Herabase_EEG.csv,,semicolon,19,4254,4254,,13:32:31.703,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+Heraraga_EEG,Heraraga_EEG.csv,Heraraga_EEG.csv,semicolon,19,192834,192834,13:30:41.999,13:32:31.703,13:32:41.474,13:32:40.214,True,True,True,
+KanavR,KanavR.csv,KanavR.csv,semicolon,19,126162,126162,13:17:28.389,13:18:28.660,13:18:45.795,13:20:02.025,True,True,True,
+kushal_base_EEG,kushal_base_EEG.csv,,semicolon,19,778,778,,15:32:54.352,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+kushal_raga_EEG,kushal_raga_EEG.csv,kushal_raga_EEG.csv,semicolon,19,189340,189340,15:30:49.824,15:32:54.352,15:32:55.908,15:34:58.417,True,True,True,
+MadanR,MadanR.csv,MadanR.csv,semicolon,19,118780,118780,13:58:09.265,13:59:08.823,13:59:31.383,14:01:05.072,True,True,True,
+Madhusudhan,Madhusudhan.csv,Madhusudhan.csv,semicolon,19,185456,185456,12:24:06.900,12:24:37.579,12:25:15.858,12:27:51.174,True,True,True,
+ManojaS,ManojaS.csv,ManojaS.csv,semicolon,19,151412,151412,12:49:58.209,12:50:56.121,12:51:07.997,12:52:38.290,True,True,True,
+Meghamam,Meghamam.csv,,semicolon,19,125736,125736,,16:41:07.907,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+nandita_baseline_EEG,nandita_baseline_EEG.csv,,semicolon,19,2044,2044,,13:20:01.578,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+nandita_raga_EEG,nandita_raga_EEG.csv,nandita_raga_EEG.csv,semicolon,19,177854,177854,13:17:57.787,13:20:01.578,13:20:05.666,13:22:13.907,True,True,True,
+neha_baseline_EEG,neha_baseline_EEG.csv,,semicolon,19,1050,1050,,13:06:42.283,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+neha_raga_EEG,neha_raga_EEG.csv,neha_raga_EEG.csv,semicolon,19,224202,224202,13:04:37.566,13:06:42.283,13:06:44.383,13:09:39.027,True,True,True,
+Nikita_halli,Nikita_halli.csv,,semicolon,19,69018,69018,,,12:10:44.207,,True,False,False,"missing condition marker(s): Baseline_start, Baseline_end, stress_end"
+NithinG,NithinG.csv,NithinG.csv,semicolon,19,123120,123120,13:38:03.214,13:38:59.465,13:39:04.432,13:40:27.846,True,True,True,
+parthana_baseline,parthana_baseline.csv,,semicolon,19,5478,5478,,11:16:36.343,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+parthana_om,parthana_om.csv,parthana_om.csv,semicolon,19,202416,202416,11:14:29.591,11:16:36.343,11:16:47.305,11:18:58.676,True,True,True,
+PavitraH,PavitraH.csv,PavitraH.csv,semicolon,19,131412,131412,12:05:50.202,12:06:32.070,12:06:34.562,12:07:51.461,True,True,True,
+prateek_base_EEG,prateek_base_EEG.csv,,semicolon,19,1098,1098,,15:24:34.483,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+prateek_om_EEG,prateek_om_EEG.csv,prateek_om_EEG.csv,semicolon,19,193362,193362,15:22:32.540,15:24:34.483,15:24:36.679,15:26:47.063,True,True,True,
+PrathamS,PrathamS.csv,PrathamS.csv,semicolon,19,146906,146906,13:28:28.589,13:29:20.810,13:30:45.474,13:30:52.058,True,True,True,
+Rajeshwari,Rajeshwari.csv,,semicolon,19,170670,170670,11:35:24.130,11:35:46.504,,11:39:18.693,True,False,False,missing condition marker(s): stress_start
+raksha_base_EEG,raksha_base_EEG.csv,,semicolon,19,1294,1294,,14:00:41.056,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+raksha_om_EEG,raksha_om_EEG.csv,raksha_om_EEG.csv,semicolon,19,199152,199152,13:58:33.770,14:00:41.056,14:00:43.644,14:03:42.403,True,True,True,
+ram_om_EEG,ram_om_EEG.csv,ram_om_EEG.csv,semicolon,19,201212,201212,14:55:44.927,14:58:08.230,14:58:10.230,15:00:21.036,True,True,True,
+rambase_EEG,rambase_EEG.csv,,semicolon,19,1000,1000,,14:58:08.230,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+ravindra,ravindra.csv,ravindra.csv,semicolon,19,204162,204162,10:18:38.883,10:20:50.997,10:20:56.229,10:23:07.754,True,True,True,
+RukminiBase,RukminiBase.csv,,semicolon,19,1048,1048,,13:51:59.563,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+RukminiOm,RukminiOm.csv,RukminiOm.csv,semicolon,19,196874,196874,13:49:56.798,13:51:59.563,13:52:01.659,13:54:11.752,True,True,True,
+sanjivini_baseline_EEG,sanjivini_baseline_EEG.csv,,semicolon,19,1264,1264,,14:19:11.382,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+sanjivini_hz_EEG,sanjivini_hz_EEG.csv,sanjivini_hz_EEG.csv,semicolon,19,207810,207810,14:17:09.426,14:19:11.382,14:19:13.910,14:21:40.331,True,True,True,
+shreeshK,shreeshK.csv,shreeshK.csv,semicolon,19,106166,106166,14:15:29.929,14:16:34.251,14:16:43.831,14:17:52.719,True,True,True,
+shreyansh_baseline_EEG,shreyansh_baseline_EEG.csv,,semicolon,19,1042,1042,,11:37:29.426,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+shreyansh_hz_EEG,shreyansh_hz_EEG.csv,shreyansh_hz_EEG.csv,semicolon,19,191160,191160,11:35:26.948,11:37:29.426,11:37:31.510,11:39:40.602,True,True,True,
+ShreyaPBase,ShreyaPBase.csv,,semicolon,19,6136,6136,,13:42:40.003,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+ShreyaPRaga,ShreyaPRaga.csv,ShreyaPRaga.csv,semicolon,19,181278,181278,13:40:43.688,13:42:40.003,13:42:52.275,13:44:41.059,True,True,True,
+SnehalShetty,SnehalShetty.csv,SnehalShetty.csv,semicolon,19,151056,151056,15:44:22.536,15:45:04.162,15:45:07.254,15:48:16.877,True,True,True,
+sumangala_baseline_EEG,sumangala_baseline_EEG.csv,,semicolon,19,66646,66646,11:07:18.357,11:09:21.857,,,True,False,False,"missing condition marker(s): stress_start, stress_end"
+sumangala_om_EEG,sumangala_om_EEG.csv,sumangala_om_EEG.csv,semicolon,19,213760,213760,10:59:00.412,11:01:02.459,11:01:04.111,11:03:10.622,True,True,True,
+VAISHNAVI,VAISHNAVI.csv,,comma,19,197876,197876,11:14:34.984,11:14:54.068,,,True,False,False,"missing condition marker(s): stress_start, stress_end"
+vasavi_naik,vasavi_naik.csv,vasavi_naik.csv,semicolon,19,273556,273556,12:25:43.048,12:27:44.183,12:30:48.433,12:33:03.438,True,True,True,
+vedanth_baseline_EEG,vedanth_baseline_EEG.csv,,semicolon,19,1482,1482,,11:27:33.852,,,True,False,False,"missing condition marker(s): Baseline_start, stress_start, stress_end"
+vedanth_hz_EEG,vedanth_hz_EEG.csv,vedanth_hz_EEG.csv,semicolon,19,188846,188846,11:25:29.621,11:27:33.852,11:27:36.816,11:29:43.900,True,True,True,
+YashS,YashS.csv,YashS.csv,semicolon,19,186034,186034,13:45:56.090,13:47:09.436,13:47:50.432,13:49:12.720,True,True,True,

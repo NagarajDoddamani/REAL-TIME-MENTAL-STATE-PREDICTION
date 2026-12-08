@@ -1,0 +1,83 @@
+{
+    "evidence_type":  "derived_participant_eligibility_snapshot",
+    "source":  "data/features/balanced_500Hz_19ch_20261130/window_coverage.csv",
+    "note":  "Original data/processed marker validation report is gitignored and unavailable in this workspace. Participants listed here have included baseline and stress intervals in the feature coverage CSV. The trainer independently validates feature/index keys, labels, windows, and sampling manifest.",
+    "participants":  [
+                         {
+                             "participant_id":  "ananya_d",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "anjali",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "anushress_om",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "Chaitanya",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "Divyansh",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "Hema2",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "KanavR",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "MadanR",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "Madhusudhan",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "ManojaS",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "NithinG",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "PrathamS",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "ravindra",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "shreeshK",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "shreyansh_hz_EEG",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "SnehalShetty",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "sumangala_om_EEG",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "vasavi_naik",
+                             "valid_for_windowing":  true
+                         },
+                         {
+                             "participant_id":  "vedanth_hz_EEG",
+                             "valid_for_windowing":  true
+                         }
+                     ]
+}
