@@ -1,12 +1,16 @@
 <!doctype html>
+
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EEGRT | Real-Time EEG</title>
   <link rel="stylesheet" href="styles.css">
+
 </head>
+
 <body>
   <div class="app-shell">
     <aside class="sidebar">
@@ -62,10 +66,84 @@
         <div class="insights-column">
           <section class="panel prediction-panel">
             <p class="eyebrow">LATEST MODEL ESTIMATE</p>
-            <h2 id="latestPrediction">Waiting for EEG window</h2>
+            <h2 id="latestPrediction" tabindex="-1">Waiting for EEG window</h2>
             <p id="latestPredictionTime" class="subline">A complete 4-second window is required.</p>
             <div class="score-row"><div><span class="metric-label">STRESS-CONDITION MODEL OUTPUT</span><strong id="latestScore">--%</strong></div><div class="score-track"><i id="scoreBar"></i></div></div>
-            <p class="disclaimer">Class 1 model probability; calibration is not validated. Experimental condition only, not a clinical diagnosis.</p>
+            <p class="disclaimer">Model estimate only; calibration is not validated. Experimental condition, not a diagnosis.</p>
+          </section>
+          <section class="wellbeing-panel" id="wellbeingPanel" aria-live="polite" aria-modal="true" role="dialog" aria-labelledby="wellbeingDialogTitle" hidden>
+            <div class="wellbeing-dialog">
+            <div class="checkin-heading"><div class="checkin-orb" aria-hidden="true"><i></i><i></i><i></i></div><div>
+              <p class="eyebrow">GUIDED RESET</p>
+              <h2 id="wellbeingDialogTitle">Comfortable breathing</h2>
+            </div></div>
+            <p id="wellbeingNote" class="wellbeing-note">A short guided reset is available. The experimental model estimate can be wrong and does not diagnose stress.</p>
+            <div id="wellbeingCheckIn" data-wellbeing-stage="check-in">
+              <p class="wellbeing-prompt">How are you feeling right now?</p>
+              <div class="checkin-options">
+                <button class="button secondary" data-checkin-response="okay">I’m okay</button>
+                <button class="button secondary" data-checkin-response="a_little_tense">A little tense</button>
+                <button class="button secondary" data-checkin-response="quite_stressed">Quite stressed</button>
+                <button class="button secondary" data-checkin-response="prefer_not_to_say">Prefer not to say</button>
+              </div>
+            </div>
+            <div id="wellbeingOffer" data-wellbeing-stage="offer" hidden>
+              <p class="wellbeing-prompt">Would a short reset help right now?</p>
+              <div class="wellbeing-actions">
+                <button class="button primary" data-support-intention="try_activity">Yes, show me options</button>
+                <button class="button secondary" data-support-intention="not_now">No, thanks</button>
+              </div>
+            </div>
+            <div id="wellbeingBeforeRating" data-wellbeing-stage="before-rating" hidden>
+              <p class="wellbeing-prompt">Optional: how stressed do you feel right now?</p>
+              <div class="rating-options" role="group" aria-label="Optional before activity stress rating">
+                <button class="button secondary" data-rating="1">1</button><button class="button secondary" data-rating="2">2</button><button class="button secondary" data-rating="3">3</button><button class="button secondary" data-rating="4">4</button><button class="button secondary" data-rating="5">5</button>
+              </div>
+              <p class="rating-scale">1 = not at all · 5 = very much</p>
+              <div class="wellbeing-actions"><button class="button secondary" data-skip-rating="before">Skip rating</button><button class="button secondary" data-wellbeing-dismiss>Not now</button></div>
+            </div>
+            <div id="wellbeingChoices" data-wellbeing-stage="choices" hidden>
+              <p class="wellbeing-prompt">Choose an activity. You can stop at any time.</p>
+              <div class="activity-options">
+                <button class="button secondary activity-button" data-activity="breathing"><strong>Comfortable breathing</strong><span>60 seconds · gentle inhale and longer exhale; no breath holds.</span></button>
+                <button class="button secondary activity-button" data-activity="grounding"><strong>Grounding</strong><span>Notice your surroundings at your own pace; skip anything uncomfortable.</span></button>
+                <button class="button secondary activity-button" data-activity="movement_break"><strong>Short break or stretch</strong><span>Up to 2 minutes · seated or standing, only if comfortable.</span></button>
+              </div>
+              <div class="wellbeing-actions"><button class="button secondary" data-wellbeing-dismiss>Not now</button></div>
+            </div>
+            <div id="wellbeingActivity" data-wellbeing-stage="activity" hidden>
+              <h3 id="wellbeingActivityTitle"></h3>
+              <p id="wellbeingActivityInstructions" class="activity-instructions"></p>
+              <div id="breathingVisual" class="breathing-visual" data-phase="inhale" aria-label="Breathing in" role="img">
+                <span class="breath-drop drop-one" aria-hidden="true"></span><span class="breath-drop drop-two" aria-hidden="true"></span>
+                <span class="breath-drop drop-three" aria-hidden="true"></span><span class="breath-orb" aria-hidden="true"><i></i></span>
+                <span class="breath-label" aria-hidden="true">GENTLE BREATH</span>
+              </div>
+              <p id="wellbeingActivityCue" class="activity-cue" aria-live="polite"></p>
+              <p id="wellbeingAutoMonitor" class="activity-monitor" data-state="idle" aria-live="polite"></p>
+              <div class="wellbeing-actions">
+                <button class="button primary" id="wellbeingCompleteButton">I’m done</button>
+                <button class="button stop" id="wellbeingStopButton">Stop activity</button>
+              </div>
+            </div>
+            <div id="wellbeingAfterRating" data-wellbeing-stage="after-rating" hidden>
+              <p class="wellbeing-prompt">Optional: how stressed do you feel now?</p>
+              <div class="rating-options" role="group" aria-label="Optional after activity stress rating">
+                <button class="button secondary" data-rating="1">1</button><button class="button secondary" data-rating="2">2</button><button class="button secondary" data-rating="3">3</button><button class="button secondary" data-rating="4">4</button><button class="button secondary" data-rating="5">5</button>
+              </div>
+              <p class="rating-scale">1 = not at all · 5 = very much</p>
+              <div class="wellbeing-actions"><button class="button secondary" data-skip-rating="after">Skip rating</button></div>
+            </div>
+            <div id="wellbeingFinished" data-wellbeing-stage="finished" hidden>
+              <p class="wellbeing-prompt" id="wellbeingFinishedPrompt">Guided breathing is complete. Return to your live session when you’re ready.</p>
+              <button class="button secondary" id="wellbeingAgainButton">Try another activity</button>
+              <button class="button secondary" data-wellbeing-close>Return to session</button>
+            </div>
+            <div id="wellbeingDismissed" data-wellbeing-stage="dismissed" hidden>
+              <p class="wellbeing-prompt">No problem. We’ll leave the check-in here; you can return to your session.</p>
+              <button class="button secondary" data-wellbeing-close>Return to session</button>
+            </div>
+            </div>
           </section>
           <section class="panel chart-panel stress-panel">
             <div class="chart-heading"><div><p class="eyebrow">SESSION TREND</p><h2>Stress score</h2></div><span class="trend-key"><i></i>Model output</span></div>
@@ -93,6 +171,9 @@
       <footer class="app-footer"><span><i></i> OUTPUTS DESCRIBE EXPERIMENTAL CONDITIONS, NOT CLINICAL STRESS DIAGNOSES</span><span>Signal units and EEGStudio stream processing are unverified.</span></footer>
     </main>
   </div>
+  <script src="wellbeing.js"></script>
   <script src="renderer.js"></script>
+
 </body>
+
 </html>

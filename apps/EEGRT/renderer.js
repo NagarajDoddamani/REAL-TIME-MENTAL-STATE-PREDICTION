@@ -31,6 +31,204 @@ let builtWindowCount = 0;
 let activeSession = null;
 let activeModel = null;
 let finalReport = null;
+let wellbeingInteractions = [];
+let wellbeingSaveFailureCount = 0;
+let wellbeingLastSaveError = '';
+let wellbeingPendingWrites = new Set();
+let wellbeingTimer = null;
+let wellbeingActivityStartedAt = 0;
+let wellbeingActivityId = null;
+let wellbeingActivitySource = null;
+let wellbeingCycleCount = 0;
+let wellbeingEligible = false;
+let wellbeingAutoTriggered = false;
+/* ===== AUTO-REMEDIATION STATE MACHINE START (pure logic, no DOM) =====
+ * Automatic remediation policy (thresholds configurable below):
+ *   START — when a window's stress_probability reaches >= startThreshold (0.70),
+ *     guided breathing remediation starts automatically.
+ *   CHECK — while remediation runs, every new prediction window is checked and
+ *     the UI monitor shows the live change vs. start/peak.
+ *   STOP  — when the estimate falls below stopThreshold (0.70) and stays there
+ *     for stopConfirmationWindows consecutive windows, remediation stops
+ *     automatically and the measured decrease is logged (support_auto_stopped).
+ *   RE-ARM — after an automatic stop the machine re-arms; a manual stop blocks
+ *     re-triggering until the estimate has fallen below the threshold once.
+ */
+const DEFAULT_AUTO_REMEDIATION_OPTIONS = {
+  startThreshold: 0.70,             // 70% — auto-start remediation at or above this
+  stopThreshold: 0.70,              // 70% — auto-stop once the estimate falls below this
+  startConfirmationWindows: 1,      // 1 = start immediately on the threshold crossing
+  stopConfirmationWindows: 2,       // 2 = confirm the decrease (ignore one-window dips)
+  now: null                         // clock injection point for tests
+};
+
+function createAutoRemediationController(options = {}) {
+  const config = { ...DEFAULT_AUTO_REMEDIATION_OPTIONS, ...options };
+  const clock = typeof config.now === 'function' ? config.now : () => Date.now();
+
+  let state = 'armed'; // armed | active | suspended | blocked
+  let suspensionReason = null;
+  let blockReason = null;
+  let aboveStreak = 0;
+  let belowStreak = 0;
+  let startProbability = null;
+  let peakProbability = null;
+  let startedAtMs = null;
+  let windowsInRemediation = 0;
+
+  function stats(probability, extra = {}) {
+    return {
+      probability,
+      state,
+      threshold: config.startThreshold,
+      stopThreshold: config.stopThreshold,
+      startProbability,
+      peakProbability,
+      decreaseFromStart: startProbability == null || probability == null
+        ? null : startProbability - probability,
+      belowStreak,
+      aboveStreak,
+      requiredStopStreak: config.stopConfirmationWindows,
+      requiredStartStreak: config.startConfirmationWindows,
+      windowsInRemediation,
+      durationSeconds: startedAtMs == null ? 0 : Math.max(0, (clock() - startedAtMs) / 1000),
+      ...extra
+    };
+  }
+
+  function onPrediction(stressProbability) {
+    // Reject missing/empty scores explicitly: Number(null) === 0 would otherwise
+    // masquerade as a below-threshold window and falsely confirm a decrease.
+    const probability = stressProbability == null || stressProbability === '' ? NaN : Number(stressProbability);
+    if (!Number.isFinite(probability)) {
+      return { action: 'none', reason: 'invalid_probability' };
+    }
+    if (state === 'suspended') {
+      return { action: 'none', reason: 'suspended', detail: suspensionReason };
+    }
+    if (state === 'blocked') {
+      if (probability < config.stopThreshold) {
+        state = 'armed';
+        blockReason = null;
+        aboveStreak = 0;
+        belowStreak = 0;
+        return { action: 'none', reason: 'rearmed_after_manual_stop', ...stats(probability) };
+      }
+      return { action: 'none', reason: 'blocked_after_manual_stop', detail: blockReason, ...stats(probability) };
+    }
+    if (state === 'armed') {
+      if (probability >= config.startThreshold) {
+        aboveStreak += 1;
+        if (aboveStreak >= config.startConfirmationWindows) {
+          state = 'active';
+          startProbability = probability;
+          peakProbability = probability;
+          startedAtMs = clock();
+          windowsInRemediation = 1;
+          aboveStreak = 0;
+          belowStreak = 0;
+          return { action: 'start', ...stats(probability) };
+        }
+        return { action: 'none', reason: 'awaiting_start_confirmation', ...stats(probability) };
+      }
+      aboveStreak = 0;
+      return { action: 'none', reason: 'within_threshold', ...stats(probability) };
+    }
+    // state === 'active' — monitor the estimate during remediation.
+    windowsInRemediation += 1;
+    if (peakProbability == null || probability > peakProbability) {
+      peakProbability = probability;
+    }
+    if (probability < config.stopThreshold) {
+      belowStreak += 1;
+      if (belowStreak >= config.stopConfirmationWindows) {
+        const finalStats = stats(probability);
+        state = 'armed';
+        aboveStreak = 0;
+        belowStreak = 0;
+        startProbability = null;
+        peakProbability = null;
+        startedAtMs = null;
+        windowsInRemediation = 0;
+        return {
+          action: 'stop',
+          reason: 'stress_probability_below_threshold',
+          confirmedWindows: config.stopConfirmationWindows,
+          ...finalStats
+        };
+      }
+      return { action: 'update', reason: 'below_threshold_confirming', ...stats(probability) };
+    }
+    belowStreak = 0;
+    return { action: 'update', reason: 'still_above_threshold', ...stats(probability) };
+  }
+
+  function suspend(reason = 'user_engaged') {
+    if (state === 'armed') {
+      state = 'suspended';
+      suspensionReason = reason;
+    }
+    return state;
+  }
+
+  function resume() {
+    if (state === 'suspended') {
+      state = 'armed';
+      suspensionReason = null;
+    }
+    return state;
+  }
+
+  function forceStop(reason = 'user_stopped') {
+    state = 'blocked';
+    blockReason = reason;
+    aboveStreak = 0;
+    belowStreak = 0;
+    startProbability = null;
+    peakProbability = null;
+    startedAtMs = null;
+    windowsInRemediation = 0;
+    return state;
+  }
+
+  function reset() {
+    state = 'armed';
+    suspensionReason = null;
+    blockReason = null;
+    aboveStreak = 0;
+    belowStreak = 0;
+    startProbability = null;
+    peakProbability = null;
+    startedAtMs = null;
+    windowsInRemediation = 0;
+    return state;
+  }
+
+  function getState() {
+    return {
+      state,
+      suspensionReason,
+      blockReason,
+      startProbability,
+      peakProbability,
+      belowStreak,
+      aboveStreak,
+      windowsInRemediation,
+      durationSeconds: startedAtMs == null ? 0 : Math.max(0, (clock() - startedAtMs) / 1000),
+      thresholds: {
+        start: config.startThreshold,
+        stop: config.stopThreshold,
+        startConfirmationWindows: config.startConfirmationWindows,
+        stopConfirmationWindows: config.stopConfirmationWindows
+      }
+    };
+  }
+
+  return { onPrediction, suspend, resume, forceStop, reset, getState };
+}
+/* ===== AUTO-REMEDIATION STATE MACHINE END ===== */
+
+const autoRemediation = createAutoRemediationController();
 const defaultStressTrendNote = 'Updates live as EEG samples arrive; the score changes after each complete 4 s window, then every 2 s.';
 
 function setStatus(message, kind = '') {
@@ -147,6 +345,406 @@ function resetDisplay() {
   document.getElementById('bandTrendEnd').textContent = '00:00';
 }
 
+function setWellbeingStage(stage) {
+  document.querySelectorAll('[data-wellbeing-stage]').forEach(element => {
+    element.hidden = element.dataset.wellbeingStage !== stage;
+  });
+}
+
+function resetWellbeing() {
+  if (wellbeingTimer) clearInterval(wellbeingTimer);
+  wellbeingTimer = null;
+  wellbeingInteractions = [];
+  wellbeingSaveFailureCount = 0;
+  wellbeingLastSaveError = '';
+  wellbeingPendingWrites.clear();
+  wellbeingActivityStartedAt = 0;
+  wellbeingActivityId = null;
+  wellbeingActivitySource = null;
+  wellbeingCycleCount = 0;
+  wellbeingEligible = false;
+  wellbeingAutoTriggered = false;
+  autoRemediation.reset();
+  renderWellbeingMonitor();
+  document.getElementById('wellbeingPanel').hidden = true;
+  setWellbeingStage('check-in');
+}
+
+async function saveWellbeingInteraction(type, details = {}) {
+  const entry = {
+    type,
+    elapsedSeconds: Math.max(0, Number(activeSession?.latest_elapsed_seconds) || 0),
+    ...details
+  };
+  try {
+    const saved = await window.eegApp.recordWellbeingInteraction(entry);
+    wellbeingInteractions.push(saved);
+    return true;
+  } catch (error) {
+    wellbeingSaveFailureCount += 1;
+    wellbeingLastSaveError = error.message;
+    logUiDiagnostic('ERROR', 'wellbeing_interaction_save_failed', {
+      type, activity_id: details.activityId || null, message: error.message
+    });
+    setStatus(`Could not save this support interaction: ${error.message}`, 'error');
+    return false;
+  }
+}
+
+function recordWellbeingInteraction(type, details = {}) {
+  const pending = saveWellbeingInteraction(type, details);
+  wellbeingPendingWrites.add(pending);
+  pending.then(() => wellbeingPendingWrites.delete(pending));
+  return pending;
+}
+
+function currentWellbeingStage() {
+  const el = document.querySelector('#wellbeingPanel [data-wellbeing-stage]:not([hidden])');
+  return el ? el.dataset.wellbeingStage : null;
+}
+
+function isUserEngagedWithWellbeing() {
+  // While automation owns the panel (auto-started remediation), predictions must
+  // keep reaching the controller so it can confirm the decrease and auto-stop.
+  if (wellbeingAutoTriggered) return false;
+  const panel = document.getElementById('wellbeingPanel');
+  if (panel.hidden) return false;
+  const stage = currentWellbeingStage();
+  // "finished" / "dismissed" screens are safe to take over; anything else means
+  // the user is mid-flow and automation waits for them.
+  return !(stage === 'finished' || stage === 'dismissed' || stage == null);
+}
+
+function latestStressProbability() {
+  for (let index = predictions.length - 1; index >= 0; index -= 1) {
+    const value = Number(predictions[index]?.stress_probability);
+    if (Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
+function percentText(probability) {
+  return Number.isFinite(Number(probability)) ? `${(Number(probability) * 100).toFixed(1)}%` : '--%';
+}
+
+function renderWellbeingMonitor(result = null) {
+  const monitor = document.getElementById('wellbeingAutoMonitor');
+  if (!monitor) return;
+  const state = autoRemediation.getState();
+  const thresholds = state.thresholds || {};
+  const startPct = Math.round((Number(thresholds.start) || 0.7) * 100);
+  const stopPct = Math.round((Number(thresholds.stop) || 0.7) * 100);
+  if (result && result.action === 'update') {
+    const confirming = result.reason === 'below_threshold_confirming';
+    monitor.dataset.state = confirming ? 'confirming' : 'active';
+    const delta = Number.isFinite(Number(result.decreaseFromStart))
+      ? `${(Number(result.decreaseFromStart) >= 0 ? '−' : '+')}${Math.abs(Number(result.decreaseFromStart) * 100).toFixed(1)} pts vs start`
+      : 'measuring change';
+    monitor.textContent = confirming
+      ? `AUTO-MONITOR · NOW ${percentText(result.probability)} · BELOW ${stopPct}% THRESHOLD · CONFIRMING DECREASE ${result.belowStreak}/${result.requiredStopStreak}`
+      : `AUTO-MONITOR · THRESHOLD ${startPct}% · NOW ${percentText(result.probability)} · START ${percentText(result.startProbability)} · PEAK ${percentText(result.peakProbability)} · ${delta} · CYCLE ${wellbeingCycleCount + 1} · WINDOW ${result.windowsInRemediation}`;
+    return;
+  }
+  if (wellbeingAutoTriggered || state.state === 'active') {
+    monitor.dataset.state = 'active';
+    monitor.textContent = `AUTO-MONITOR · THRESHOLD ${startPct}% · CHECKING ESTIMATE EVERY 2 s`;
+    return;
+  }
+  if (state.state === 'blocked') {
+    monitor.dataset.state = 'idle';
+    monitor.textContent = `AUTO-MONITOR · PAUSED UNTIL ESTIMATE FALLS BELOW ${stopPct}% (MANUAL STOP)`;
+    return;
+  }
+  if (wellbeingActivityId && wellbeingActivitySource === 'user') {
+    monitor.dataset.state = 'idle';
+    monitor.textContent = `AUTO-MONITOR · MANUAL ACTIVITY · AUTOMATIC THRESHOLD REMAINS ${startPct}%`;
+    return;
+  }
+  monitor.dataset.state = 'idle';
+  monitor.textContent = `AUTO-MONITOR · ARMED · REMEDIATION STARTS AT ${startPct}% · STOPS BELOW ${stopPct}%`;
+}
+
+function maybeSuspendAutomationForUserFlow() {
+  if (isUserEngagedWithWellbeing() || (wellbeingActivityId && wellbeingActivitySource === 'user')) {
+    autoRemediation.suspend('user_flow_open');
+    return true;
+  }
+  return false;
+}
+
+function beginAutomaticRemediation(prediction, result) {
+  wellbeingAutoTriggered = true;
+  wellbeingCycleCount = 0;
+  const panel = document.getElementById('wellbeingPanel');
+  panel.hidden = false;
+  setWellbeingStage('activity');
+  document.getElementById('wellbeingNote').textContent =
+    `The model estimate reached ${percentText(result.probability)} (automatic threshold ${percentText(result.threshold)}). ` +
+    'It can be wrong and does not diagnose stress. A guided reset started automatically and keeps checking the estimate; ' +
+    `it stops on its own once the estimate stays below ${percentText(result.stopThreshold)}. Follow the breathing cue only if comfortable; you can stop at any time.`;
+  document.getElementById('wellbeingStopButton').focus();
+  renderWellbeingMonitor({ ...result, action: 'update', reason: 'still_above_threshold' });
+  void recordWellbeingInteraction('support_auto_started', {
+    trigger: 'stress_probability_threshold',
+    stressProbability: Number(result.probability),
+    threshold: Number(result.threshold),
+    windowIndex: prediction?.window_index ?? null
+  });
+  startWellbeingActivity('breathing', { source: 'auto' });
+  setStatus(`Automatic remediation started: model estimate ${percentText(result.probability)} reached the ${percentText(result.threshold)} threshold. Monitoring for a decrease below ${percentText(result.stopThreshold)}.`, 'working');
+}
+
+function updateAutomaticRemediationNote(prediction, result) {
+  renderWellbeingMonitor(result);
+  const note = document.getElementById('wellbeingNote');
+  if (result.reason === 'below_threshold_confirming') {
+    note.textContent =
+      `The model estimate dropped to ${percentText(result.probability)}, below the ${percentText(result.stopThreshold)} threshold ` +
+      `(${result.belowStreak} of ${result.requiredStopStreak} confirming windows). The guided reset stops automatically once the decrease is confirmed. ` +
+      'The estimate can be wrong and does not diagnose stress.';
+  } else {
+    const change = Number.isFinite(Number(result.decreaseFromStart))
+      ? `${(Number(result.decreaseFromStart) >= 0 ? 'down' : 'up')} ${Math.abs(Number(result.decreaseFromStart) * 100).toFixed(1)} points from ${percentText(result.startProbability)}`
+      : 'collecting the change';
+    note.textContent =
+      `Automatic remediation is running and checking that the estimate decreases. Now ${percentText(result.probability)} (${change}; peak ${percentText(result.peakProbability)}). ` +
+      `It stops on its own below ${percentText(result.stopThreshold)}. The estimate can be wrong and does not diagnose stress.`;
+  }
+}
+
+async function completeAutomaticRemediation(prediction, result) {
+  void recordWellbeingInteraction('support_auto_stopped', {
+    reason: 'stress_probability_below_threshold',
+    stressProbability: Number(result.probability),
+    startStressProbability: Number(result.startProbability),
+    peakStressProbability: Number(result.peakProbability),
+    decreaseFromStart: Number(result.decreaseFromStart),
+    threshold: Number(result.threshold),
+    confirmedWindows: Number(result.confirmedWindows || result.requiredStopStreak),
+    durationSeconds: Number(result.durationSeconds),
+    cycles: wellbeingCycleCount + 1,
+    windowIndex: prediction?.window_index ?? null
+  });
+  renderWellbeingMonitor({ ...result, action: 'update', reason: 'below_threshold_confirming' });
+  const monitor = document.getElementById('wellbeingAutoMonitor');
+  if (monitor) {
+    monitor.dataset.state = 'stopped';
+    monitor.textContent = `AUTO-MONITOR · REMEDIATION STOPPED · ${percentText(result.startProbability)} → ${percentText(result.probability)} · BELOW ${percentText(result.stopThreshold)} THRESHOLD`;
+  }
+  const finishedPrompt = document.getElementById('wellbeingFinishedPrompt');
+  if (finishedPrompt) {
+    finishedPrompt.textContent =
+      `Automatic remediation complete: the model estimate decreased from ${percentText(result.startProbability)} to ${percentText(result.probability)}, ` +
+      `below the ${percentText(result.stopThreshold)} threshold (peak was ${percentText(result.peakProbability)}). The guided reset has stopped. ` +
+      'Return to your live session when you’re ready.';
+  }
+  await finishWellbeingActivity(true, true, { source: 'auto' });
+  wellbeingAutoTriggered = false;
+  renderWellbeingMonitor();
+  setStatus(`Automatic remediation complete: the model estimate decreased from ${percentText(result.startProbability)} to ${percentText(result.probability)}, below the ${percentText(result.stopThreshold)} threshold.`, 'success');
+}
+
+function evaluateAutomaticRemediation(prediction) {
+  if (!active || !wellbeingEligible) return;
+  if (maybeSuspendAutomationForUserFlow()) return;
+  const result = autoRemediation.onPrediction(prediction?.stress_probability);
+  if (result.action === 'start') {
+    beginAutomaticRemediation(prediction, result);
+  } else if (result.action === 'stop') {
+    void completeAutomaticRemediation(prediction, result);
+  } else if (result.action === 'update') {
+    updateAutomaticRemediationNote(prediction, result);
+  } else if (result.reason === 'rearmed_after_manual_stop') {
+    renderWellbeingMonitor();
+  }
+}
+
+async function answerWellbeingCheckIn(response) {
+  if (document.getElementById('wellbeingCheckIn').hidden) return;
+  autoRemediation.suspend('user_check_in');
+  setWellbeingStage('offer');
+  await recordWellbeingInteraction('check_in_response', { response });
+}
+
+async function chooseSupportIntention(intention) {
+  if (document.getElementById('wellbeingOffer').hidden) return;
+  autoRemediation.suspend('user_support_flow');
+  setWellbeingStage(intention === 'try_activity' ? 'before-rating' : 'dismissed');
+  await recordWellbeingInteraction('support_intention', { response: intention });
+}
+
+async function openSupportTools() {
+  if (!active) return;
+  autoRemediation.suspend('user_support_flow');
+  await recordWellbeingInteraction('support_opened');
+  setWellbeingStage('before-rating');
+}
+
+function closeWellbeingPanel() {
+  document.getElementById('wellbeingPanel').hidden = true;
+  document.getElementById('latestPrediction').focus?.();
+  autoRemediation.resume();
+  renderWellbeingMonitor();
+}
+
+async function dismissWellbeing() {
+  if (document.getElementById('wellbeingBeforeRating').hidden &&
+      document.getElementById('wellbeingChoices').hidden) return;
+  if (wellbeingTimer) clearInterval(wellbeingTimer);
+  wellbeingTimer = null;
+  await recordWellbeingInteraction('support_dismissed', wellbeingActivityId
+    ? { activityId: wellbeingActivityId } : {});
+  wellbeingActivityId = null;
+  wellbeingActivitySource = null;
+  setWellbeingStage('dismissed');
+  autoRemediation.resume();
+  renderWellbeingMonitor();
+}
+
+async function skipWellbeingRating(phase) {
+  const stageId = phase === 'before' ? 'wellbeingBeforeRating' : 'wellbeingAfterRating';
+  if (document.getElementById(stageId).hidden) return;
+  setWellbeingStage(phase === 'before' ? 'choices' : 'finished');
+  await recordWellbeingInteraction('rating_skipped', { phase });
+}
+
+async function recordWellbeingRating(rating) {
+  const phase = document.querySelector('[data-wellbeing-stage="before-rating"]:not([hidden])')
+    ? 'before' : 'after';
+  const stageId = phase === 'before' ? 'wellbeingBeforeRating' : 'wellbeingAfterRating';
+  if (document.getElementById(stageId).hidden) return;
+  setWellbeingStage(phase === 'before' ? 'choices' : 'finished');
+  await recordWellbeingInteraction('self_rating', { phase, rating });
+}
+
+const wellbeingActivities = {
+  breathing: {
+    title: 'Comfortable breathing',
+    instructions: 'For about one minute, breathe gently: inhale for 4 seconds and exhale for 6. Do not hold your breath. Return to your normal breathing or stop if this feels uncomfortable.',
+    durationSeconds: 60
+  },
+  grounding: {
+    title: 'Grounding',
+    instructions: 'At your own pace, notice things around you: 5 you can see, 4 you can feel, 3 you can hear, 2 you can smell, and 1 you can taste. Skip any step that does not feel right.',
+    durationSeconds: null
+  },
+  movement_break: {
+    title: 'Short break or stretch',
+    instructions: 'Take a comfortable break for up to 2 minutes. You can stay seated, gently stretch if you want, or simply rest. Avoid any movement that feels uncomfortable.',
+    durationSeconds: 120
+  }
+};
+
+function updateWellbeingActivityCue(remainingSeconds) {
+  const cue = document.getElementById('wellbeingActivityCue');
+  if (wellbeingActivityId === 'breathing' && remainingSeconds != null) {
+    const elapsed = wellbeingActivities.breathing.durationSeconds - remainingSeconds;
+    const phaseSecond = elapsed % 10;
+    const inhale = phaseSecond < 4;
+    const phase = document.getElementById('breathingVisual');
+    phase.dataset.phase = inhale ? 'inhale' : 'exhale';
+    phase.setAttribute('aria-label', inhale ? 'Breathing in' : 'Breathing out');
+    phase.style.setProperty('--breath-duration', inhale ? '4s' : '6s');
+    const count = inhale ? phaseSecond + 1 : phaseSecond - 3;
+    cue.textContent = `${inhale ? 'Breathe in gently' : 'Breathe out slowly'} · ${count} · ${remainingSeconds}s remaining`;
+  } else if (remainingSeconds != null) {
+    cue.textContent = `${remainingSeconds} seconds remaining`;
+  } else {
+    cue.textContent = 'Take the time you need, then choose “I’m done”.';
+  }
+}
+
+function startWellbeingActivity(activityId, options = {}) {
+  const activity = wellbeingActivities[activityId];
+  const source = options.source || 'user';
+  if (!activity || (document.getElementById('wellbeingChoices').hidden && source !== 'auto') || wellbeingActivityId) return;
+  wellbeingActivityId = activityId;
+  wellbeingActivitySource = source;
+  wellbeingActivityStartedAt = Date.now();
+  wellbeingCycleCount = 0;
+  document.getElementById('wellbeingActivityTitle').textContent = activity.title;
+  document.getElementById('wellbeingActivityInstructions').textContent = activity.instructions;
+  document.getElementById('wellbeingCompleteButton').textContent = 'I’m done';
+  const finishedPrompt = document.getElementById('wellbeingFinishedPrompt');
+  if (finishedPrompt) finishedPrompt.textContent = 'Guided breathing is complete. Return to your live session when you’re ready.';
+  setWellbeingStage('activity');
+  if (source === 'user') autoRemediation.suspend('user_activity_running');
+  renderWellbeingMonitor();
+  void recordWellbeingInteraction('activity_started', { activityId, source });
+  if (activity.durationSeconds != null) startWellbeingCountdown(activity.durationSeconds);
+  else { updateWellbeingActivityCue(null); renderWellbeingMonitor(); }
+}
+
+function startWellbeingCountdown(durationSeconds) {
+  if (wellbeingTimer) clearInterval(wellbeingTimer);
+  let remaining = durationSeconds;
+  updateWellbeingActivityCue(remaining);
+  wellbeingTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      void handleWellbeingTimerComplete();
+    } else {
+      updateWellbeingActivityCue(remaining);
+    }
+  }, 1000);
+}
+
+async function handleWellbeingTimerComplete() {
+  const autoState = autoRemediation.getState();
+  const autoStillChecking = wellbeingActivitySource === 'auto' && wellbeingActivityId === 'breathing' &&
+    active && wellbeingEligible && autoState.state === 'active';
+  if (autoStillChecking) {
+    // One breathing cycle finished but the estimate has not fallen below the
+    // threshold yet: continue with another cycle and keep checking each new
+    // 2-second prediction window until the decrease is confirmed.
+    if (wellbeingTimer) clearInterval(wellbeingTimer);
+    wellbeingTimer = null;
+    wellbeingCycleCount += 1;
+    void recordWellbeingInteraction('activity_cycle_completed', {
+      activityId: wellbeingActivityId, cycle: wellbeingCycleCount,
+      stressProbability: latestStressProbability()
+    });
+    const stopPct = percentText(autoState.thresholds?.stop ?? 0.7);
+    document.getElementById('wellbeingNote').textContent =
+      `The model estimate is still at or above the automatic threshold after breathing cycle ${wellbeingCycleCount}. ` +
+      `Continuing the guided reset and checking every new window; it stops automatically once the estimate stays below ${stopPct}. ` +
+      'The estimate can be wrong and does not diagnose stress.';
+    renderWellbeingMonitor();
+    startWellbeingCountdown(wellbeingActivities.breathing.durationSeconds);
+    return;
+  }
+  await finishWellbeingActivity(true, true, { source: wellbeingActivitySource || 'user' });
+}
+
+async function finishWellbeingActivity(completed, continueSession = true, options = {}) {
+  if (!wellbeingActivityId) return;
+  if (wellbeingTimer) clearInterval(wellbeingTimer);
+  wellbeingTimer = null;
+  const activityId = wellbeingActivityId;
+  const source = options.source || 'user';
+  const durationSeconds = Math.max(0, (Date.now() - wellbeingActivityStartedAt) / 1000);
+  wellbeingActivityId = null;
+  wellbeingActivitySource = null;
+  await recordWellbeingInteraction(completed ? 'activity_completed' : 'activity_stopped', {
+    activityId, durationSeconds, source, ...(options.details || {})
+  });
+  if (source === 'user') {
+    // Manual end: block auto-restart until the estimate falls below the threshold,
+    // so a still-high score cannot immediately re-trigger against the user's wish.
+    autoRemediation.forceStop(completed ? 'user_completed' : 'user_stopped');
+  }
+  if (continueSession && active) {
+    setWellbeingStage(source === 'auto' ? 'finished' : 'after-rating');
+    if (source === 'auto') document.querySelector('#wellbeingFinished [data-wellbeing-close]').focus();
+  } else {
+    document.getElementById('wellbeingPanel').hidden = true;
+    document.getElementById('latestPrediction').focus?.();
+    autoRemediation.resume();
+  }
+  wellbeingAutoTriggered = false;
+  if (source !== 'auto') renderWellbeingMonitor();
+}
+
 async function startLive() {
   const stream = selectedStream();
   if (!stream || active) return;
@@ -154,6 +752,7 @@ async function startLive() {
     setStatus('Enter both the participant ID and full name before starting.', 'error'); return;
   }
   resetDisplay();
+  resetWellbeing();
   active = true;
   activeSession = null;
   setDot('sideDot', 'side-live');
@@ -165,16 +764,24 @@ async function startLive() {
     await window.eegApp.startLive({ streamUid: stream.stream_id,
       participantId: ui.participantId.value.trim(), participantName: ui.participantName.value.trim() });
   } catch (error) {
-    active = false; restoreControls(); setStatus(error.message, 'error');
+    active = false; resetWellbeing(); restoreControls(); setStatus(error.message, 'error');
   }
 }
 
 async function stopLive() {
   if (!active) return;
   ui.stop.disabled = true;
+  if (wellbeingActivityId) await finishWellbeingActivity(false, false, { source: 'session' });
+  await Promise.all([...wellbeingPendingWrites]);
+  document.getElementById('wellbeingPanel').hidden = true;
   setStatus('Stopping acquisition safely and saving the session summary and predictions…', 'working');
   try { await window.eegApp.stopLive(); }
-  catch (error) { ui.stop.disabled = false; setStatus(error.message, 'error'); }
+  catch (error) {
+    ui.stop.disabled = false;
+    document.getElementById('wellbeingPanel').hidden = false;
+    setWellbeingStage('invite');
+    setStatus(error.message, 'error');
+  }
 }
 
 function restoreControls() {
@@ -201,6 +808,7 @@ function handleLiveEvent(event) {
   if (event.type === 'log') { setStatus(event.message, 'working'); return; }
   if (event.type === 'session_started') {
     activeSession = event.session;
+    wellbeingEligible = Boolean(event.inference_enabled);
     labels = (event.session.channel_labels || []).map((label, index) => String(label || `Ch ${String(index + 1).padStart(2,'0')}`));
     for (const [channel, index] of Object.entries(event.session.channel_mapping || {})) {
       if (Number.isInteger(index) && index >= 0 && index < labels.length) labels[index] = channel;
@@ -227,6 +835,7 @@ function handleLiveEvent(event) {
     return;
   }
   if (event.type === 'inference_blocked') {
+    wellbeingEligible = false;
     setStatus(`Signal acquisition continues, but model inference has stopped: ${event.reason}`, 'error');
     return;
   }
@@ -281,6 +890,7 @@ function handleLiveEvent(event) {
   if (event.type === 'prediction') {
     predictions.push(event.prediction);
     renderPrediction(event.prediction);
+    evaluateAutomaticRemediation(event.prediction);
     updateStressTrendNote();
     drawStress();
     drawBands();
@@ -295,9 +905,18 @@ function handleLiveEvent(event) {
     return;
   }
   if (event.type === 'session_stopped') {
+    if (wellbeingTimer) clearInterval(wellbeingTimer);
+    wellbeingTimer = null;
+    wellbeingActivityId = null;
+    wellbeingActivitySource = null;
+    wellbeingAutoTriggered = false;
+    autoRemediation.reset();
+    renderWellbeingMonitor();
+    document.getElementById('wellbeingPanel').hidden = true;
     activeSession = event.session;
     finalReport = { session: event.session, summary: event.summary || {},
       predictions: event.predictions || predictions, model: event.model || null,
+      wellbeing_interactions: wellbeingInteractions,
       model_algorithm: event.model?.algorithm || 'unknown' };
     restoreControls();
     document.getElementById('archiveStatus').textContent = 'Local archive'; setDot('archiveDot', 'online');
@@ -305,6 +924,9 @@ function handleLiveEvent(event) {
       ? `Session saved locally. ${event.summary.window_count} prediction windows; report is ready to download.`
       : `Session saved locally. ${event.summary?.windows_built_count || 0} windows built; no predictions were produced.${event.inference_block_reason ? ` ${event.inference_block_reason}` : ''}`,
       event.summary?.window_count ? 'success' : '');
+    if (wellbeingSaveFailureCount) {
+      setStatus(`Session saved, but ${wellbeingSaveFailureCount} support interaction${wellbeingSaveFailureCount === 1 ? '' : 's'} could not be saved: ${wellbeingLastSaveError}`, 'error');
+    }
     refreshSessions();
   }
   } catch (error) {
@@ -406,6 +1028,7 @@ function reportFromSaved(record) {
     majority_window_condition: session.majority_window_condition || 'not available'
   };
   return { session, summary, predictions: record.predictions || [],
+    wellbeing_interactions: record.wellbeing_interactions || [],
     model_algorithm: session.model_algorithm || 'saved model',
     model: { validation_accuracy: session.model_validation_accuracy ?? null,
       validation_macro_f1: session.model_validation_macro_f1 ?? null,
@@ -563,10 +1186,58 @@ ui.participantId.addEventListener('input', updateStartState);
 ui.participantName.addEventListener('input', updateStartState);
 ui.start.addEventListener('click', startLive);
 ui.stop.addEventListener('click', stopLive);
+document.getElementById('wellbeingAgainButton').addEventListener('click', openSupportTools);
+document.querySelectorAll('[data-wellbeing-close]').forEach(button => {
+  button.addEventListener('click', closeWellbeingPanel);
+});
+document.querySelectorAll('[data-checkin-response]').forEach(button => {
+  button.addEventListener('click', () => answerWellbeingCheckIn(button.dataset.checkinResponse));
+});
+document.querySelectorAll('[data-support-intention]').forEach(button => {
+  button.addEventListener('click', () => chooseSupportIntention(button.dataset.supportIntention));
+});
+document.querySelectorAll('[data-wellbeing-dismiss]').forEach(button => {
+  button.addEventListener('click', dismissWellbeing);
+});
+document.querySelectorAll('[data-skip-rating]').forEach(button => {
+  button.addEventListener('click', () => skipWellbeingRating(button.dataset.skipRating));
+});
+document.querySelectorAll('[data-rating]').forEach(button => {
+  button.addEventListener('click', () => recordWellbeingRating(Number(button.dataset.rating)));
+});
+document.querySelectorAll('[data-activity]').forEach(button => {
+  button.addEventListener('click', () => startWellbeingActivity(button.dataset.activity));
+});
+document.getElementById('wellbeingCompleteButton').addEventListener('click', () => {
+  void finishWellbeingActivity(true, true, { source: 'user' });
+});
+document.getElementById('wellbeingStopButton').addEventListener('click', () => {
+  void finishWellbeingActivity(false, !wellbeingAutoTriggered, { source: 'user' });
+});
+document.getElementById('wellbeingPanel').addEventListener('keydown', event => {
+  if (event.key !== 'Tab') return;
+  const focusable = [...event.currentTarget.querySelectorAll('button:not(:disabled):not([hidden])')]
+    .filter(button => button.closest('[hidden]') == null);
+  if (!focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault(); last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault(); first.focus();
+  }
+});
 ui.report.addEventListener('click', async () => { if (finalReport) { try { await saveReport(finalReport); } catch (error) { setStatus(error.message,'error'); } } });
 window.eegApp.onLiveEvent(handleLiveEvent);
 window.eegApp.onLiveExit(result => {
   if (active && result.exitCode !== 0) {
+    if (wellbeingTimer) clearInterval(wellbeingTimer);
+    wellbeingTimer = null;
+    wellbeingActivityId = null;
+    wellbeingActivitySource = null;
+    wellbeingAutoTriggered = false;
+    autoRemediation.reset();
+    renderWellbeingMonitor();
+    document.getElementById('wellbeingPanel').hidden = true;
     restoreControls();
     setStatus(result.detail || `Acquisition process exited with code ${result.exitCode}.`, 'error');
   }

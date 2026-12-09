@@ -30,7 +30,25 @@ Sessions are written under `data/live/combined-app/`:
 - `metadata/`: stream, participant, validation, model, and summary metadata.
 - `predictions/`: one row per model window.
 - `events/`: optional separately selected event stream.
+- `interactions/`: participant-selected support activity events and optional self-ratings, stored as session-specific JSON Lines files.
 - `logs/`: acquisition diagnostics.
+
+## Optional live support tools
+
+During a live session, EEGRT offers an animated check-in after four consecutive
+valid model scores rise and the last score is at least 10 percentage points
+higher than the first. Prompts have a five-minute cooldown. This is only a
+trend-based prompt rule, not a validated stress detector; it asks how the
+participant feels rather than making a diagnosis. The participant can decline
+or choose an optional reset: comfortable paced breathing, grounding, or a
+short break/stretch. Activities can be stopped, and before/after ratings are
+optional and kept separate from model output. These activities are not medical
+advice. Interaction events are saved locally under
+`data/live/combined-app/interactions/` and included in downloaded session
+reports.
+
+The live model output remains an experimental condition estimate, not a
+clinical diagnosis. Participants can decline or skip any activity or rating.
 
 For diagnosis of a missing or frozen live percentage, send both the app-wide
 `data/live/combined-app/logs/eeg_rt_runtime.log` and the matching

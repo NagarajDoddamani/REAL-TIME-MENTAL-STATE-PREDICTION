@@ -108,6 +108,17 @@ function runService(args) {
   return runPythonScript('eeg_service.py', args);
 }
 
+async function flushWellbeingInteractions(liveSession) {
+  if (!liveSession?.interactionWrites) return;
+  try {
+    await liveSession.interactionWrites;
+  } catch (error) {
+    await writeDiagnostic('ERROR', 'wellbeing_interaction_flush_failed', {
+      session_id: liveSession.sessionId || null, message: error.message
+    });
+  }
+}
+
 ipcMain.handle('sessions:list', async (_event, limit) => {
   const safeLimit = Number.isInteger(limit) ? Math.min(100, Math.max(1, limit)) : 50;
   return runService(['sessions', '--limit', String(safeLimit)]);
@@ -181,7 +192,10 @@ ipcMain.handle('live:start', async (event, details) => {
     env: process.env,
     stdio: ['ignore', 'pipe', 'pipe']
   });
-  activeLiveSessions.set(owner, { child, stopFile });
+  activeLiveSessions.set(owner, {
+    child, stopFile, sessionId: null, interactionsPath: null,
+    interactionWrites: Promise.resolve()
+  });
   const sendLiveEvent = (channel, payload) => {
     if (!event.sender.isDestroyed()) event.sender.send(channel, payload);
   };
@@ -195,6 +209,14 @@ ipcMain.handle('live:start', async (event, details) => {
       if (!line.trim()) continue;
       try {
         const payload = JSON.parse(line);
+        if (payload.type === 'session_started' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(payload.session?.session_id || '')) {
+          const liveSession = activeLiveSessions.get(owner);
+          if (liveSession?.child === child) {
+            liveSession.sessionId = payload.session.session_id;
+            liveSession.interactionsPath = path.join(appRoot, 'data', 'live', 'combined-app',
+              'interactions', `${liveSession.sessionId}.jsonl`);
+          }
+        }
         if (payload.type === 'error' && payload.error) reportedError = payload.error;
         const diagnostic = { ...payload };
         if (diagnostic.session) diagnostic.session = { ...diagnostic.session };
@@ -230,6 +252,7 @@ ipcMain.handle('live:start', async (event, details) => {
     sendLiveEvent('live:event', { type: 'error', error: error.message });
   });
   child.on('close', async code => {
+    await flushWellbeingInteractions(activeLiveSessions.get(owner));
     if (stdoutBuffer.trim()) {
       try {
         const payload = JSON.parse(stdoutBuffer);
@@ -268,7 +291,85 @@ ipcMain.handle('live:stop', async event => {
   if (!active) return { stopped: false };
   void writeDiagnostic('INFO', 'live_stop_requested', { owner_web_contents_id: event.sender.id });
   await fs.writeFile(active.stopFile, 'stop\n', 'utf8');
+  await flushWellbeingInteractions(active);
   return { stopped: true };
+});
+
+ipcMain.handle('wellbeing:record-interaction', async (event, payload) => {
+  const liveSession = activeLiveSessions.get(event.sender.id);
+  if (!liveSession?.sessionId || !liveSession.interactionsPath) {
+    throw new Error('Wellbeing interactions can only be saved during an active live session.');
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('A wellbeing interaction record is required.');
+  }
+  const allowedTypes = new Set([
+    'support_opened', 'support_dismissed', 'rating_skipped', 'self_rating',
+    'support_prompted', 'check_in_response', 'support_intention',
+    'activity_started', 'activity_completed', 'activity_stopped'
+  ]);
+  const allowedActivities = new Set(['breathing', 'grounding', 'movement_break']);
+  const allowedResponses = new Set([
+    'okay', 'a_little_tense', 'quite_stressed', 'prefer_not_to_say',
+    'try_activity', 'not_now'
+  ]);
+  const interactionType = typeof payload?.type === 'string' ? payload.type : '';
+  if (!allowedTypes.has(interactionType)) throw new Error('Invalid wellbeing interaction type.');
+
+  const record = {
+    timestamp_utc: new Date().toISOString(),
+    session_id: liveSession.sessionId,
+    type: interactionType
+  };
+  if (payload.activityId !== undefined) {
+    if (!allowedActivities.has(payload.activityId)) throw new Error('Invalid wellbeing activity.');
+    record.activity_id = payload.activityId;
+  }
+  if (interactionType.startsWith('activity_') && !record.activity_id) {
+    throw new Error('An activity must be selected for this interaction.');
+  }
+  if (payload.phase !== undefined) {
+    if (!['before', 'after'].includes(payload.phase)) throw new Error('Invalid self-rating phase.');
+    record.phase = payload.phase;
+  }
+  if (interactionType === 'check_in_response' || interactionType === 'support_intention') {
+    if (!allowedResponses.has(payload.response)) throw new Error('Invalid check-in response.');
+    if (interactionType === 'check_in_response' && ![
+      'okay', 'a_little_tense', 'quite_stressed', 'prefer_not_to_say'
+    ].includes(payload.response)) throw new Error('Invalid check-in response.');
+    if (interactionType === 'support_intention' &&
+        !['try_activity', 'not_now'].includes(payload.response)) {
+      throw new Error('Invalid support choice.');
+    }
+    record.response = payload.response;
+  }
+  if (interactionType === 'self_rating') {
+    if (!Number.isInteger(payload.rating) || payload.rating < 1 || payload.rating > 5 ||
+        !record.phase) throw new Error('Self-ratings must be an integer from 1 to 5 with a phase.');
+    record.rating = payload.rating;
+  }
+  if (interactionType === 'rating_skipped' && !record.phase) {
+    throw new Error('A skipped rating must identify its phase.');
+  }
+  if (payload.durationSeconds !== undefined) {
+    if (!Number.isFinite(payload.durationSeconds) || payload.durationSeconds < 0 ||
+        payload.durationSeconds > 86400) throw new Error('Invalid activity duration.');
+    record.duration_seconds = payload.durationSeconds;
+  }
+  if (payload.elapsedSeconds !== undefined) {
+    if (!Number.isFinite(payload.elapsedSeconds) || payload.elapsedSeconds < 0 ||
+        payload.elapsedSeconds > 604800) throw new Error('Invalid session elapsed time.');
+    record.session_elapsed_seconds = payload.elapsedSeconds;
+  }
+  await fs.mkdir(path.dirname(liveSession.interactionsPath), { recursive: true });
+  liveSession.interactionWrites = liveSession.interactionWrites.then(() =>
+    fs.appendFile(liveSession.interactionsPath, `${JSON.stringify(record)}\n`, 'utf8'));
+  await liveSession.interactionWrites;
+  await writeDiagnostic('INFO', 'wellbeing_interaction_saved', {
+    type: record.type, activity_id: record.activity_id || null,
+    session_id: record.session_id
+  });
+  return record;
 });
 
 function htmlEscape(value) {
@@ -291,6 +392,9 @@ ipcMain.handle('report:pdf', async (_event, report) => {
   const session = report.session;
   const summary = report.summary || {};
   const rows = report.predictions.map(item => `<tr><td>${htmlEscape(item.window_index)}</td><td>${htmlEscape(Number(item.elapsed_seconds || 0).toFixed(1))}</td><td>${htmlEscape(item.predicted_condition)}</td><td>${item.stress_probability == null ? 'Not available' : htmlEscape(Number(item.stress_probability).toFixed(4))}</td></tr>`).join('');
+  const interactionRows = (report.wellbeing_interactions || []).map(item =>
+    `<tr><td>${htmlEscape(item.type || 'unknown')}</td><td>${htmlEscape(item.response || '—')}</td><td>${htmlEscape(item.activity_id || '—')}</td><td>${htmlEscape(item.phase || '—')}</td><td>${item.rating == null ? '—' : htmlEscape(`${item.rating} / 5`)}</td><td>${htmlEscape(Number(item.session_elapsed_seconds || 0).toFixed(1))}</td></tr>`
+  ).join('') || '<tr><td colspan="6">No support activity events recorded.</td></tr>';
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     body{font:12px Arial,sans-serif;color:#172033;margin:28px}h1{margin:0 0 5px;color:#10203c}h2{margin:24px 0 9px;color:#234}p{color:#566276;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cell{padding:9px;border:1px solid #dbe2ec;border-radius:5px}.label{font-size:9px;text-transform:uppercase;color:#65748b;letter-spacing:1px}.value{font-weight:bold;margin-top:4px}.explain{padding:12px 14px;background:#f4f7fb;border-left:3px solid #5476a8;margin:10px 0;line-height:1.55}.formula{font-family:Arial,sans-serif;font-weight:bold;padding:7px;background:#fff;border:1px solid #dbe2ec;display:inline-block}a{color:#245c99}table{border-collapse:collapse;width:100%;font-size:10px}th,td{text-align:left;padding:6px;border-bottom:1px solid #e1e6ef}th{background:#eef2f7}footer{margin-top:24px;color:#768196;font-size:9px}
     </style></head><body><h1>EEG Session Report</h1><p>Baseline/stress experimental-condition model estimates. These are not clinical diagnoses and the model has no external validation.</p>
@@ -311,6 +415,8 @@ ipcMain.handle('report:pdf', async (_event, report) => {
     <div class="cell"><div class="label">Stress / baseline windows</div><div class="value">${htmlEscape(summary.stress_window_count || 0)} / ${htmlEscape(summary.baseline_window_count || 0)}</div></div>
     <div class="cell"><div class="label">Samples processed</div><div class="value">${htmlEscape(summary.sample_count || 0)}</div></div></div>
     <h2>How to interpret accuracy</h2><div class="explain"><p><b>Model cross-validation accuracy (${report.model?.validation_accuracy == null ? 'not reported' : htmlEscape((Number(report.model.validation_accuracy) * 100).toFixed(1) + '%')})</b> estimates performance across held-out participants in the model evaluation. It is not this participant’s session accuracy, and it does not mean the participant was in baseline for that percentage of the session.</p><p><b>Session accuracy</b> can be calculated only when independent ground-truth condition labels (for example, documented task-phase markers or time-stamped participant reports) are recorded and aligned to the same prediction windows. A prediction is counted only where a reliable label covers that window; ambiguous or unlabeled windows are excluded.</p><div class="formula">Session accuracy = correctly classified labeled windows ÷ all labeled windows × 100%</div><p>Task-phase labels describe the experimental protocol; self-reports describe perceived stress. These are different targets and neither alone establishes a clinical diagnosis. This report’s mean stress score and predicted window counts are model outputs, not verified ground truth.</p><p>For this session: ${htmlEscape(Number(session.event_sample_count || 0))} event samples were recorded. ${Number(session.event_sample_count || 0) === 0 ? 'Therefore no per-person accuracy can be computed from this recording.' : 'Recorded events still need review and alignment to condition labels before they can support an accuracy calculation.'}</p><p>Reference: <a href="https://pubmed.ncbi.nlm.nih.gov/40056845/">Systematic review of stress monitoring using low-cost EEG devices</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4631393/">cStress study using time-stamped self-reports as stress ground truth</a>.</p></div>
+    <h2>Optional wellbeing check-in and activity log</h2><p>Participant responses and self-ratings are optional and separate from model estimates.</p>
+    <table><thead><tr><th>Event</th><th>Response</th><th>Activity</th><th>Rating phase</th><th>Self-rating</th><th>Elapsed (s)</th></tr></thead><tbody>${interactionRows}</tbody></table>
     <h2>Window-by-window results</h2><table><thead><tr><th>Window</th><th>Elapsed (s)</th><th>Predicted condition</th><th>Stress score*</th></tr></thead><tbody>${rows}</tbody></table>
     <footer>* The model output score is not a calibrated clinical probability. Data units are unverified. Generated ${htmlEscape(new Date().toISOString())}.</footer></body></html>`;
   const reportWindow = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });

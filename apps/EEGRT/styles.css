@@ -99,6 +99,64 @@ canvas { display: block; width: 100%; height: 100%; }
 .score-track { width: 43%; height: 5px; overflow: hidden; border-radius: 9px; background: #2a384a; }
 .score-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg,#67d9b6,#f0a476); transition: width .25s; }
 .disclaimer { margin-top: 11px; color: #73849a; font-size: 9px; line-height: 1.5; }
+.wellbeing-panel { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow-y: auto; padding: 24px; border: 0; border-radius: 0; background: #030912d9; box-shadow: none; animation: checkin-enter .3s ease-out both; }
+.wellbeing-panel[hidden] { display: none; }
+.wellbeing-dialog { width: min(620px,100%); max-height: calc(100vh - 48px); overflow-y: auto; border: 1px solid #356454; border-radius: 18px; padding: 28px 32px; background: radial-gradient(ellipse at 50% 0,#193a39 0,#111e2b 54%,#0d1723 100%); box-shadow: 0 24px 90px #000b,0 0 46px #62d8b622; }
+.wellbeing-dialog [data-wellbeing-stage="activity"] { text-align: center; }
+.wellbeing-dialog .activity-instructions { max-width: 470px; margin: 10px auto 0; font-size: 13px; }
+.wellbeing-dialog .wellbeing-panel h3,.wellbeing-dialog h3 { margin-top: 18px; font-size: 20px; }
+.wellbeing-dialog .activity-cue { min-height: 56px; display: grid; place-items: center; margin-top: 12px; color: #8af0d0; font-size: 20px; line-height: 1.5; }
+.wellbeing-dialog .wellbeing-actions { justify-content: center; margin-top: 16px; }
+.wellbeing-dialog .button { min-height: 42px; padding-inline: 18px; font-size: 12px; }
+.checkin-heading { display: flex; align-items: center; gap: 11px; }
+.checkin-heading h2 { margin-top: 5px; }
+.checkin-orb { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid #347563; border-radius: 50%; background: radial-gradient(circle,#225d50 0,#102a2a 68%); box-shadow: 0 0 18px #62d8b633; }
+.checkin-orb::before,.checkin-orb::after { position: absolute; inset: -5px; border: 1px solid #62d8b655; border-radius: 50%; content: ""; animation: checkin-pulse 2.4s ease-out infinite; }
+.checkin-orb::after { animation-delay: 1.2s; }
+.checkin-orb i { z-index: 1; width: 4px; height: 11px; border-radius: 4px; background: #8af0d0; animation: checkin-wave 1.1s ease-in-out infinite alternate; }
+.checkin-orb i:nth-child(2) { margin-left: -10px; animation-delay: .2s; }
+.checkin-orb i:nth-child(3) { margin-left: 10px; animation-delay: .4s; }
+.wellbeing-panel h2 { margin-top: 7px; color: #dfe8f2; font-size: 15px; }
+.wellbeing-note,.rating-scale { margin-top: 6px; color: #8495aa; font-size: 9px; line-height: 1.5; }
+.wellbeing-prompt { margin-top: 12px; color: #d0dbe8; font-size: 11px; line-height: 1.5; }
+.wellbeing-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.checkin-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-top: 9px; }
+.checkin-options .button { min-height: 38px; white-space: normal; }
+.checkin-options .button:focus-visible { border-color: var(--mint); box-shadow: 0 0 0 2px #62d8b655; }
+.rating-options { display: flex; gap: 7px; margin-top: 9px; }
+.rating-options .button { min-width: 38px; }
+.activity-options { display: grid; gap: 7px; margin-top: 9px; }
+.activity-button { align-items: flex-start; flex-direction: column; gap: 4px; padding: 9px 10px; text-align: left; white-space: normal; }
+.activity-button strong { color: #dce7f2; font-size: 10px; }
+.activity-button span { color: #8394a9; font-size: 9px; font-weight: 400; line-height: 1.4; }
+.wellbeing-panel h3 { margin-top: 13px; font-size: 13px; }
+.activity-instructions { margin-top: 8px; color: #aab8ca; font-size: 10px; line-height: 1.6; }
+.activity-cue { min-height: 20px; margin-top: 9px; color: #71ddbd; font-size: 12px; font-weight: 600; }
+.activity-monitor { min-height: 14px; margin-top: 8px; color: #8fa8c4; font: 9px Consolas,monospace; letter-spacing: .5px; line-height: 1.7; }
+.activity-monitor[data-state="active"] { color: #f1bd82; }
+.activity-monitor[data-state="confirming"] { color: #8af0d0; }
+.activity-monitor[data-state="stopped"] { color: #7ddcbd; }
+.breathing-visual { position: relative; display: grid; place-items: center; min-height: 250px; margin: 18px 0 4px; overflow: hidden; border: 1px solid #31504d; border-radius: 14px; background: radial-gradient(ellipse at center,#163d39 0,#0b1925 68%); }
+.breath-orb { position: relative; z-index: 1; width: 94px; height: 94px; display: grid; place-items: center; border: 1px solid #73e3c4; border-radius: 50%; background: radial-gradient(circle at 35% 30%,#8af0d0,#2b927d 58%,#17463f); box-shadow: 0 0 25px #62d8b655,inset 0 0 15px #c5fff233; transition: transform var(--breath-duration,4s) ease-in-out,box-shadow var(--breath-duration,4s) ease-in-out; }
+.breath-orb::before,.breath-orb::after { position: absolute; inset: -9px; border: 1px solid #67dbbd7a; border-radius: 50%; content: ""; opacity: .65; transition: transform var(--breath-duration,4s) ease-in-out,opacity var(--breath-duration,4s) ease-in-out; }
+.breath-orb::after { inset: -19px; opacity: .32; }
+.breath-orb i { width: 18px; height: 18px; border: 1px solid #d3fff0; border-radius: 50%; background: #a4f6dc55; box-shadow: 0 0 14px #b4ffe499; }
+.breathing-visual[data-phase="inhale"] .breath-orb { transform: scale(1.38); box-shadow: 0 0 38px #62d8b688,inset 0 0 20px #c5fff255; }
+.breathing-visual[data-phase="inhale"] .breath-orb::before { transform: scale(1.18); opacity: .9; }
+.breathing-visual[data-phase="inhale"] .breath-orb::after { transform: scale(1.14); opacity: .5; }
+.breath-drop { position: absolute; z-index: 0; width: 10px; height: 14px; border: 1px solid #8af0d099; border-radius: 70% 30% 65% 35%; background: linear-gradient(145deg,#c6fff266,#52c5b033); box-shadow: 0 0 10px #62d8b644; animation: breath-drift 5s ease-in-out infinite; }
+.drop-one { top: 29%; left: calc(50% - 75px); }
+.drop-two { top: 59%; left: calc(50% + 61px); width: 7px; height: 10px; animation-delay: -1.7s; }
+.drop-three { top: 25%; left: calc(50% + 54px); width: 6px; height: 9px; animation-delay: -3.1s; }
+.breath-label { position: absolute; bottom: 12px; color: #779b9a; font: 8px Consolas,monospace; letter-spacing: 1.3px; }
+@keyframes breath-drift { 0%,100% { transform: translate3d(0,5px,0) rotate(-8deg); opacity: .45; } 50% { transform: translate3d(0,-9px,0) rotate(12deg); opacity: .95; } }
+@keyframes checkin-enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes checkin-pulse { 0% { opacity: .8; transform: scale(.86); } 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes checkin-wave { from { transform: scaleY(.55); opacity: .7; } to { transform: scaleY(1.25); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .wellbeing-panel,.checkin-orb::before,.checkin-orb::after,.checkin-orb i,.breath-drop { animation: none; }
+  .breath-orb,.breath-orb::before,.breath-orb::after { transition: none; }
+}
 .trend-key i { width: 12px; height: 2px; background: var(--amber); }
 .history-panel { padding: 13px 14px; }
 .small-count { min-width: 26px; border: 1px solid #2d3c54; border-radius: 6px; background: #172235; padding: 4px 7px; color: #a9b7ca; text-align: center; font: 9px Consolas,monospace; }

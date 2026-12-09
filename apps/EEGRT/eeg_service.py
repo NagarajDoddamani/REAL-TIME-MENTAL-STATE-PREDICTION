@@ -59,6 +59,28 @@ def list_sessions(limit: int = 50, root: Path = DEFAULT_ARCHIVE) -> list[dict[st
     return sessions[:max(1, min(int(limit), 500))]
 
 
+def _read_wellbeing_interactions(session_id: str, root: Path) -> list[dict[str, Any]]:
+    allowed_session_id_characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
+    if not session_id or any(character not in allowed_session_id_characters for character in session_id):
+        raise ValueError("Invalid session ID for wellbeing interaction lookup")
+    path = root / "interactions" / f"{session_id}.jsonl"
+    if not path.exists():
+        return []
+    interactions = []
+    try:
+        for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Cannot read wellbeing interaction {path.name}:{line_number}: {exc}") from exc
+            if not isinstance(record, dict):
+                raise ValueError(f"Invalid wellbeing interaction {path.name}:{line_number}: expected an object")
+            interactions.append(record)
+    except OSError as exc:
+        raise ValueError(f"Cannot read wellbeing interactions {path.name}: {exc}") from exc
+    return interactions
+
+
 def session_report(session_id: str, root: Path = DEFAULT_ARCHIVE) -> dict[str, Any]:
     for path in _metadata_files(root):
         record = _read_metadata(path)
@@ -93,6 +115,7 @@ def session_report(session_id: str, root: Path = DEFAULT_ARCHIVE) -> dict[str, A
                             row["elapsed_seconds"] = 0.0
                         predictions.append(row)
         metadata = {key: value for key, value in record.items() if not key.startswith("_")}
+        wellbeing_interactions = _read_wellbeing_interactions(session_id, root)
         session = {
             "session_id": metadata.get("session_id"),
             "participant_id": metadata.get("participant_id"),
@@ -124,7 +147,8 @@ def session_report(session_id: str, root: Path = DEFAULT_ARCHIVE) -> dict[str, A
             "majority_window_condition": (metadata.get("summary") or {}).get("majority_window_condition"),
         }
         return {"session": session, "summary": metadata.get("summary", {}),
-                "predictions": predictions, "model_algorithm": metadata.get("model_algorithm")}
+                "predictions": predictions, "model_algorithm": metadata.get("model_algorithm"),
+                "wellbeing_interactions": wellbeing_interactions}
     raise ValueError(f"Local session not found: {session_id}")
 
 
